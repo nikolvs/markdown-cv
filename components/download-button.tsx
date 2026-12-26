@@ -1,0 +1,106 @@
+"use client";
+
+import { useState } from "react";
+import { Download, X } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { DEFAULT_PDF_FILENAME, getResumePdfFilename } from "@/lib/pdf/filename";
+import { cn } from "@/lib/utils";
+
+export function downloadBlobUrl(blobUrl: string, filename: string): void {
+  const anchor = document.createElement("a");
+  anchor.href = blobUrl;
+  anchor.download = filename;
+  anchor.rel = "noopener";
+  anchor.style.display = "none";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+}
+
+export interface DownloadButtonProps {
+  title: string;
+  blobUrl: string | null;
+  blob: Blob | null;
+  pageCount: number;
+  className?: string;
+  onDownload?: (filename: string) => void;
+}
+
+export function DownloadButton({
+  title,
+  blobUrl,
+  blob,
+  pageCount,
+  className,
+  onDownload,
+}: DownloadButtonProps) {
+  const [warningOpen, setWarningOpen] = useState(false);
+  const { filename, isFallback } = getResumePdfFilename(title);
+  const disabled = !blobUrl || !blob || pageCount < 1;
+
+  const performDownload = () => {
+    if (!blobUrl) return;
+    downloadBlobUrl(blobUrl, filename);
+    onDownload?.(filename);
+  };
+
+  const handleClick = () => {
+    if (disabled) return;
+    if (isFallback) {
+      setWarningOpen(true);
+      return;
+    }
+    performDownload();
+  };
+
+  return (
+    <>
+      <Button
+        type="button"
+        onClick={handleClick}
+        disabled={disabled}
+        className={cn(className)}
+        data-testid="download-button"
+      >
+        <Download aria-hidden="true" />
+        Download
+      </Button>
+
+      <AlertDialog open={warningOpen} onOpenChange={setWarningOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Use default filename?</AlertDialogTitle>
+            <AlertDialogDescription>
+              No usable top-level heading was found. The PDF will be downloaded as{" "}
+              {DEFAULT_PDF_FILENAME}.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel asChild>
+              <Button variant="secondary" data-testid="download-warning-cancel">
+                <X aria-hidden="true" />
+                Cancel
+              </Button>
+            </AlertDialogCancel>
+            <AlertDialogAction asChild>
+              <Button onClick={performDownload} data-testid="download-warning-confirm">
+                <Download aria-hidden="true" />
+                Download
+              </Button>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}

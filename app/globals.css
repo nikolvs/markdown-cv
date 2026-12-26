@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #09090b;
+  --surface: #f4f4f5;
+  --raised: #ffffff;
+  --border: #e4e4e7;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --destructive: #dc2626;
+  --canvas: #e4e4e7;
+  --editor: #fafafa;
+  --editor-muted: #52525b;
+  --icon-bg: #e4e4e7;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #09090b;
+  --foreground: #fafafa;
+  --surface: #18181b;
+  --raised: #27272a;
+  --border: #3f3f46;
+  --muted: #27272a;
+  --muted-foreground: #a1a1aa;
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+  --destructive: #ef4444;
+  --canvas: #18181b;
+  --editor: #0f0f11;
+  --editor-muted: #d4d4d8;
+  --icon-bg: #3f3f46;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-destructive: var(--destructive);
+  --color-canvas: var(--canvas);
+  --color-editor: var(--editor);
+  --color-editor-muted: var(--editor-muted);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+/* Radix data-state animations (dialogs, alert dialogs, sheets) */
+@keyframes mdcv-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mdcv-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes mdcv-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes mdcv-dialog-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.96);
+  }
+}
+
+@keyframes mdcv-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes mdcv-sheet-out {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+.mdcv-overlay[data-state="open"] {
+  animation: mdcv-overlay-in 160ms ease-out;
+}
+
+.mdcv-overlay[data-state="closed"] {
+  animation: mdcv-overlay-out 120ms ease-in;
+}
+
+.mdcv-dialog-content {
+  transform: translate(-50%, -50%);
+}
+
+.mdcv-dialog-content[data-state="open"] {
+  animation: mdcv-dialog-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mdcv-dialog-content[data-state="closed"] {
+  animation: mdcv-dialog-out 120ms ease-in;
+}
+
+.mdcv-sheet-content[data-state="open"] {
+  animation: mdcv-sheet-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mdcv-sheet-content[data-state="closed"] {
+  animation: mdcv-sheet-out 160ms ease-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mdcv-overlay[data-state],
+  .mdcv-dialog-content[data-state],
+  .mdcv-sheet-content[data-state] {
+    animation: none !important;
+  }
+}

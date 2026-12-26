@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+
+# next.js / build output
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# environment files
+.env
+.env.*
+!.env.example
+
+# local design / MCP files
+design-previews/
+.pi/
+.vercel/
+
+# misc
+.DS_Store
+*.log
+
+# playwright mcp artifacts
+.playwright-mcp/

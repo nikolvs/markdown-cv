@@ -1,0 +1,16 @@
+schema: spec-driven
+
+context: |
+  ATS compatibility is a hard requirement for every change touching PDF
+  generation, Markdown rendering, or resume layouts. Every change must satisfy
+  the ATS rules documented in docs/ats.md and the ats-compliance spec: single
+  column source-order flow, real selectable text with embedded fonts, literal
+  bullets, real PDF link annotations, no images/icons/header-footer content,
+  and resume themes rendered through the shared primitives. Automated ATS
+  conformance tooling is deferred to a roadmap change (docs/roadmap.md) and
+  does not exempt any change from manual ATS review.
+
+  Color policy (docs/ui-design.md): the color green MUST NEVER be used
+  anywhere in this project (app chrome, resume themes, colorschemes,
+  documentation, or assets). Use blue for positive feedback, success states,
+  accents, and links instead.
