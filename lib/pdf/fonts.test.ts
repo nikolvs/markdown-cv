@@ -30,6 +30,27 @@ describe("ATS-safe font registry", () => {
     }
   });
 
+  it("prefixes browser font paths with NEXT_PUBLIC_BASE_PATH", () => {
+    const previous = process.env.NEXT_PUBLIC_BASE_PATH;
+    process.env.NEXT_PUBLIC_BASE_PATH = "/markdown-cv";
+    try {
+      resetFontRegistrationForTests();
+      registerBundledFonts();
+      const fonts = Font.getRegisteredFonts();
+      for (const id of ATS_FONT_IDS) {
+        const family = ATS_FONT_FAMILIES[id];
+        const sources = fonts[family.familyName].sources.map((source) => source.src);
+        expect(sources).toEqual(
+          FONT_VARIANTS.map((variant) => `/markdown-cv${family.files[variant]}`),
+        );
+      }
+    } finally {
+      if (previous === undefined) delete process.env.NEXT_PUBLIC_BASE_PATH;
+      else process.env.NEXT_PUBLIC_BASE_PATH = previous;
+      resetFontRegistrationForTests();
+    }
+  });
+
   it("registers all families and variants without throwing", () => {
     resetFontRegistrationForTests();
     expect(() => registerBundledFonts()).not.toThrow();

@@ -82,7 +82,9 @@ export function registerBundledFonts(options?: RegisterFontOptions): void {
     typeof window === "undefined" &&
     typeof process !== "undefined" &&
     typeof process.cwd === "function";
-  const basePath = options?.basePath ?? (isNode ? `${process.cwd()}/public` : "");
+  const basePath =
+    options?.basePath ??
+    (isNode ? `${process.cwd()}/public` : (process.env.NEXT_PUBLIC_BASE_PATH ?? ""));
   for (const definition of Object.values(ATS_FONT_FAMILIES)) {
     const resolve = (src: string) => `${basePath}${src}`;
     Font.register({
