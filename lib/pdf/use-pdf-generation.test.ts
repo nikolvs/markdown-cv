@@ -25,6 +25,7 @@ function deferred<T>() {
     resolve = res;
     reject = rej;
   });
+
   return { promise, resolve, reject };
 }
 
@@ -50,9 +51,13 @@ describe("usePdfGeneration", () => {
     const blob2 = new Blob(["pdf-2"], { type: "application/pdf" });
     const generate = vi.fn<(input: ResumePdfInput) => Promise<GeneratedPdf>>();
     const second = deferred<GeneratedPdf>();
+
     generate.mockResolvedValueOnce({ blob: blob1, pageCount: 1 });
     generate.mockReturnValueOnce(second.promise);
-    const createObjectURL = vi.fn().mockReturnValueOnce("blob:one").mockReturnValueOnce("blob:two");
+    const createObjectURL = vi
+      .fn()
+      .mockReturnValueOnce("blob:one")
+      .mockReturnValueOnce("blob:two");
     const revokeObjectURL = vi.fn();
 
     const { result, rerender } = renderHook(
@@ -73,6 +78,7 @@ describe("usePdfGeneration", () => {
     await act(async () => {
       vi.advanceTimersByTime(100);
     });
+
     expect(generate).not.toHaveBeenCalled();
 
     // Debounce window is ~300-400 ms.
@@ -82,6 +88,7 @@ describe("usePdfGeneration", () => {
     await act(async () => {
       vi.advanceTimersByTime(PDF_DEBOUNCE_MS);
     });
+
     await flush();
 
     expect(generate).toHaveBeenCalledTimes(1);
@@ -91,18 +98,23 @@ describe("usePdfGeneration", () => {
 
     // Edit markdown; timers should debounce repeated edits.
     rerender({ ...baseInput, markdown: "# Jane Doe\nA" });
+
     await act(async () => {
       vi.advanceTimersByTime(100);
     });
+
     rerender({ ...baseInput, markdown: "# Jane Doe\nAB" });
+
     await act(async () => {
       vi.advanceTimersByTime(100);
     });
+
     expect(generate).toHaveBeenCalledTimes(1);
 
     await act(async () => {
       vi.advanceTimersByTime(PDF_DEBOUNCE_MS);
     });
+
     expect(generate).toHaveBeenCalledTimes(2);
     expect(generate.mock.calls[1][0].markdown).toBe("# Jane Doe\nAB");
 
@@ -114,6 +126,7 @@ describe("usePdfGeneration", () => {
     await act(async () => {
       second.resolve({ blob: blob2, pageCount: 2 });
     });
+
     await flush();
 
     expect(result.current.status).toBe("ready");
@@ -133,27 +146,38 @@ describe("usePdfGeneration", () => {
       .mockResolvedValueOnce({ blob: blob1, pageCount: 1 })
       .mockRejectedValueOnce(new Error("boom"))
       .mockResolvedValueOnce({ blob: blob2, pageCount: 1 });
-    const createObjectURL = vi.fn().mockReturnValueOnce("blob:one").mockReturnValueOnce("blob:two");
+    const createObjectURL = vi
+      .fn()
+      .mockReturnValueOnce("blob:one")
+      .mockReturnValueOnce("blob:two");
     const revokeObjectURL = vi.fn();
 
     const { result, rerender } = renderHook(
       (props: typeof baseInput) =>
-        usePdfGeneration({ ...props, generate, createObjectURL, revokeObjectURL }),
+        usePdfGeneration({
+          ...props,
+          generate,
+          createObjectURL,
+          revokeObjectURL,
+        }),
       { initialProps: baseInput },
     );
 
     await act(async () => {
       vi.advanceTimersByTime(PDF_DEBOUNCE_MS);
     });
+
     await flush();
     expect(result.current.status).toBe("ready");
     expect(result.current.blobUrl).toBe("blob:one");
 
     // Trigger a failing generation.
     rerender({ ...baseInput, markdown: "# Jane Doe\nBroken" });
+
     await act(async () => {
       vi.advanceTimersByTime(PDF_DEBOUNCE_MS);
     });
+
     await flush();
 
     expect(result.current.status).toBe("error");
@@ -165,9 +189,11 @@ describe("usePdfGeneration", () => {
 
     // A subsequent edit retries and clears the error.
     rerender({ ...baseInput, markdown: "# Jane Doe\nFixed" });
+
     await act(async () => {
       vi.advanceTimersByTime(PDF_DEBOUNCE_MS);
     });
+
     await flush();
 
     expect(generate).toHaveBeenCalledTimes(3);
@@ -185,12 +211,18 @@ describe("usePdfGeneration", () => {
     const revokeObjectURL = vi.fn();
 
     const { result, unmount } = renderHook(() =>
-      usePdfGeneration({ ...baseInput, generate, createObjectURL, revokeObjectURL }),
+      usePdfGeneration({
+        ...baseInput,
+        generate,
+        createObjectURL,
+        revokeObjectURL,
+      }),
     );
 
     await act(async () => {
       vi.advanceTimersByTime(PDF_DEBOUNCE_MS);
     });
+
     await flush();
     expect(result.current.blobUrl).toBe("blob:active");
 

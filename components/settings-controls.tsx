@@ -10,7 +10,11 @@ import {
 import { SlidersHorizontal } from "lucide-react";
 import { CaretDownIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { SegmentedSwitch } from "@/components/ui/segmented-switch";
 import { Select } from "@/components/ui/select";
 import { ATS_FONT_FAMILIES } from "@/lib/pdf/fonts";
@@ -25,7 +29,6 @@ import {
   type ThemeColorscheme,
 } from "@/lib/themes/colorschemes";
 import { THEMES } from "@/lib/themes/registry";
-import { cn } from "@/lib/utils";
 
 export interface ColorTokenFieldProps {
   token: ColorToken;
@@ -33,25 +36,34 @@ export interface ColorTokenFieldProps {
   onColorChange: (token: ColorToken, value: string) => string | null;
 }
 
-export function ColorTokenField({ token, value, onColorChange }: ColorTokenFieldProps) {
+export function ColorTokenField({
+  token,
+  value,
+  onColorChange,
+}: ColorTokenFieldProps) {
   const baseId = useId();
   const inputId = `${baseId}-${token}-hex`;
   const label = COLOR_TOKEN_LABELS[token];
   const [draft, setDraft] = useState(value);
   const [error, setError] = useState<string | null>(null);
+  const [lastValue, setLastValue] = useState(value);
   const pickerOpenRef = useRef(false);
 
-  useEffect(() => {
+  // Reset the draft when the color changes from outside (theme switch, undo).
+  if (lastValue !== value) {
+    setLastValue(value);
     setDraft(value);
     setError(null);
-  }, [value]);
+  }
 
   // Reset the guard when the native picker closes and window focus returns.
   useEffect(() => {
     const releasePicker = () => {
       pickerOpenRef.current = false;
     };
+
     window.addEventListener("focus", releasePicker);
+
     return () => window.removeEventListener("focus", releasePicker);
   }, []);
 
@@ -60,33 +72,45 @@ export function ColorTokenField({ token, value, onColorChange }: ColorTokenField
   };
 
   const handlePickerMouseDown = (event: ReactMouseEvent<HTMLInputElement>) => {
-    if (pickerOpenRef.current) event.preventDefault();
+    if (pickerOpenRef.current) {
+      event.preventDefault();
+    }
   };
 
   const handlePickerClick = (event: ReactMouseEvent<HTMLInputElement>) => {
     if (pickerOpenRef.current) {
       event.preventDefault();
+
       return;
     }
+
     pickerOpenRef.current = true;
   };
 
   const handlePickerChange = (next: string) => {
     releasePicker();
     const result = onColorChange(token, next);
+
     setError(result);
-    if (!result) setDraft(next);
+
+    if (!result) {
+      setDraft(next);
+    }
   };
 
   const handleHexChange = (next: string) => {
     setDraft(next);
     const normalized = normalizeHexColor(next);
+
     if (!normalized) {
       // Report invalid input immediately; keep the previous valid color.
       setError(onColorChange(token, next));
+
       return;
     }
+
     const result = onColorChange(token, next);
+
     setError(result);
   };
 
@@ -126,7 +150,10 @@ export function ColorTokenField({ token, value, onColorChange }: ColorTokenField
         />
       </div>
       {error ? (
-        <p role="alert" className="pl-16 text-[10px] leading-snug text-destructive">
+        <p
+          role="alert"
+          className="pl-16 text-[10px] leading-snug text-destructive"
+        >
           {error}
         </p>
       ) : null}
@@ -157,26 +184,42 @@ function ColorFields({
     const changed = COLORSCHEME_TOKENS.some(
       (token) => committedRef.current[token] !== colors[token],
     );
+
     committedRef.current = colors;
-    if (!changed) return;
+
+    if (!changed) {
+      return;
+    }
+
     setDraft(colors);
     setPaletteError(null);
   }, [colors]);
 
-  const handleColorChange = (token: ColorToken, rawValue: string): string | null => {
+  const handleColorChange = (
+    token: ColorToken,
+    rawValue: string,
+  ): string | null => {
     const normalized = normalizeHexColor(rawValue);
+
     if (!normalized) {
       setPaletteError(null);
+
       return "Enter a valid 6-digit hex color like #2563EB.";
     }
+
     if (isGreenColor(normalized)) {
       setPaletteError(null);
+
       return "Green is not allowed. Use blue or another non-green color.";
     }
+
     const candidate = { ...draft, [token]: normalized };
+
     setDraft(candidate);
     const error = onColorsChange(candidate);
+
     setPaletteError(error);
+
     return null;
   };
 
@@ -247,13 +290,22 @@ export function ThemeSettingsControls({
                 <SlidersHorizontal aria-hidden="true" />
                 Colors
               </span>
-              <CaretDownIcon style={{ width: 10, height: 6 }} className="text-muted-foreground" />
+              <CaretDownIcon
+                style={{ width: 10, height: 6 }}
+                className="text-muted-foreground"
+              />
             </Button>
           </PopoverTrigger>
-          <PopoverContent data-testid="theme-colors-popover" className="w-[264px] p-3">
+          <PopoverContent
+            data-testid="theme-colors-popover"
+            className="w-66 p-3"
+          >
             <div className="mb-2 text-sm font-semibold">Colors</div>
             <div className="mb-3 h-px bg-border" aria-hidden="true" />
-            <ColorFields colors={settings.colors} onColorsChange={onColorsChange} />
+            <ColorFields
+              colors={settings.colors}
+              onColorsChange={onColorsChange}
+            />
           </PopoverContent>
         </Popover>
       </div>
@@ -343,7 +395,7 @@ export function ExportSettingsControl({
       <PaperSizeSwitch
         pageSize={pageSize}
         onPageSizeChange={onPageSizeChange}
-        className="w-[168px]"
+        className="w-42"
       />
     </div>
   );

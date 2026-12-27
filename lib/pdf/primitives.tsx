@@ -75,20 +75,30 @@ function renderBlock(
       );
     case "section": {
       const isTopLevel = level === 0;
+
       return (
         <View key={key} style={isTopLevel ? styles.section : styles.subsection}>
-          <Text style={isTopLevel ? styles.sectionTitle : styles.subsectionTitle}>
+          <Text
+            style={isTopLevel ? styles.sectionTitle : styles.subsectionTitle}
+          >
             {renderInline(block.title, styles)}
           </Text>
-          {block.children.map((child, index) => renderBlock(child, level + 1, styles, index))}
+          {block.children.map((child, index) =>
+            renderBlock(child, level + 1, styles, index),
+          )}
         </View>
       );
     }
+
     case "paragraph":
       return (
         <Text
           key={key}
-          style={isHeadline ? styles.headline ?? styles.paragraph : styles.paragraph}
+          style={
+            isHeadline
+              ? (styles.headline ?? styles.paragraph)
+              : styles.paragraph
+          }
         >
           {renderInline(block.content, styles)}
         </Text>
@@ -98,8 +108,12 @@ function renderBlock(
         <View key={key} style={styles.list}>
           {block.items.map((item, index) => (
             <View key={index} style={styles.listItem}>
-              <Text style={styles.bullet}>{block.ordered ? `${index + 1}.` : "•"}</Text>
-              <Text style={styles.listItemText}>{renderInline(item, styles)}</Text>
+              <Text style={styles.bullet}>
+                {block.ordered ? `${index + 1}.` : "•"}
+              </Text>
+              <Text style={styles.listItemText}>
+                {renderInline(item, styles)}
+              </Text>
             </View>
           ))}
         </View>
@@ -107,7 +121,10 @@ function renderBlock(
   }
 }
 
-function isHeadlineBlock(block: ResumeBlock, previous: ResumeBlock | undefined): boolean {
+function isHeadlineBlock(
+  block: ResumeBlock,
+  previous: ResumeBlock | undefined,
+): boolean {
   return (
     previous?.type === "name" &&
     block.type === "paragraph" &&
@@ -126,7 +143,13 @@ export function ResumeDocumentBody({
   return (
     <View style={styles.container}>
       {model.blocks.map((block, index) =>
-        renderBlock(block, 0, styles, index, isHeadlineBlock(block, model.blocks[index - 1])),
+        renderBlock(
+          block,
+          0,
+          styles,
+          index,
+          isHeadlineBlock(block, model.blocks[index - 1]),
+        ),
       )}
     </View>
   );

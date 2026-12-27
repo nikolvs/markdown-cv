@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { PageSize } from "@/lib/state/types";
-import { generateResumePdfBlob, type GeneratedPdf, type ResumePdfInput } from "./generator";
+import {
+  generateResumePdfBlob,
+  type GeneratedPdf,
+  type ResumePdfInput,
+} from "./generator";
 
 export type PdfGenerationStatus = "pending" | "ready" | "error";
 
@@ -33,7 +36,9 @@ const INITIAL_STATE: PdfGenerationState = {
   error: null,
 };
 
-export function usePdfGeneration(options: UsePdfGenerationOptions): PdfGenerationState {
+export function usePdfGeneration(
+  options: UsePdfGenerationOptions,
+): PdfGenerationState {
   const {
     markdown,
     themeId,
@@ -58,16 +63,23 @@ export function usePdfGeneration(options: UsePdfGenerationOptions): PdfGeneratio
   const revokeUrlRef = useRef(
     revokeObjectURL ?? ((url: string) => URL.revokeObjectURL(url)),
   );
+
   generateRef.current = generate ?? generateResumePdfBlob;
-  createUrlRef.current = createObjectURL ?? ((blob: Blob) => URL.createObjectURL(blob));
-  revokeUrlRef.current = revokeObjectURL ?? ((url: string) => URL.revokeObjectURL(url));
+
+  createUrlRef.current =
+    createObjectURL ?? ((blob: Blob) => URL.createObjectURL(blob));
+
+  revokeUrlRef.current =
+    revokeObjectURL ?? ((url: string) => URL.revokeObjectURL(url));
 
   useEffect(() => {
     mountedRef.current = true;
+
     return () => {
       mountedRef.current = false;
       requestIdRef.current += 1;
       const url = currentUrlRef.current;
+
       if (url) {
         currentUrlRef.current = null;
         revokeUrlRef.current(url);
@@ -81,8 +93,11 @@ export function usePdfGeneration(options: UsePdfGenerationOptions): PdfGeneratio
 
     setState((prev) => ({ ...prev, isGenerating: true }));
 
-    const timer = setTimeout(async () => {
-      if (!mountedRef.current || cancelled) return;
+    const runGeneration = async () => {
+      if (!mountedRef.current || cancelled) {
+        return;
+      }
+
       try {
         const result = await generateRef.current({
           markdown,
@@ -91,10 +106,18 @@ export function usePdfGeneration(options: UsePdfGenerationOptions): PdfGeneratio
           fontId,
           pageSize,
         });
-        if (!mountedRef.current || cancelled || requestId !== requestIdRef.current) return;
+
+        if (
+          !mountedRef.current ||
+          cancelled ||
+          requestId !== requestIdRef.current
+        ) {
+          return;
+        }
 
         const newUrl = createUrlRef.current(result.blob);
         const oldUrl = currentUrlRef.current;
+
         currentUrlRef.current = newUrl;
 
         setState({
@@ -110,14 +133,28 @@ export function usePdfGeneration(options: UsePdfGenerationOptions): PdfGeneratio
           queueMicrotask(() => revokeUrlRef.current(oldUrl));
         }
       } catch (error) {
-        if (!mountedRef.current || cancelled || requestId !== requestIdRef.current) return;
+        if (
+          !mountedRef.current ||
+          cancelled ||
+          requestId !== requestIdRef.current
+        ) {
+          return;
+        }
+
         setState((prev) => ({
           ...prev,
           status: "error",
           isGenerating: false,
-          error: error instanceof Error ? error.message : "Failed to generate PDF preview",
+          error:
+            error instanceof Error
+              ? error.message
+              : "Failed to generate PDF preview",
         }));
       }
+    };
+
+    const timer = setTimeout(() => {
+      void runGeneration();
     }, debounceMs);
 
     return () => {

@@ -34,7 +34,9 @@ export function Sheet({
         >
           <div className="mx-auto mb-3 h-1 w-10 bg-border" aria-hidden="true" />
           <div className="mb-3 flex items-center justify-between">
-            <DialogPrimitive.Title className="text-sm font-semibold">{title}</DialogPrimitive.Title>
+            <DialogPrimitive.Title className="text-sm font-semibold">
+              {title}
+            </DialogPrimitive.Title>
             {headerAction}
           </div>
           {children}

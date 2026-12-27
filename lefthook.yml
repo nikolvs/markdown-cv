@@ -1,0 +1,17 @@
+pre-commit:
+  commands:
+    format:
+      glob: "*.{ts,tsx,mjs,mts,cjs,js,json,css,md,yml,yaml}"
+      run: set -- {staged_files}; if [ $# -eq 0 ]; then exit 0; fi; npx prettier --write "$@" && git add "$@"
+    lint:
+      glob: "*.{ts,tsx,mjs,mts}"
+      run: set -- {staged_files}; if [ $# -eq 0 ]; then exit 0; fi; npx eslint --max-warnings=0 "$@"
+commit-msg:
+  commands:
+    conventional:
+      run: |
+        head -1 "{1}" | grep -qE '^(Revert "|Merge |(fixup|squash)! |(feat|fix|docs|test|chore|refactor)(\([a-z0-9._-]+\))?!?: .+)' || {
+          echo "Commit message must follow Conventional Commits: <type>(<scope>): <summary>"
+          echo "types: feat fix docs test chore refactor   example: feat(pdf): add signature field"
+          exit 1
+        }

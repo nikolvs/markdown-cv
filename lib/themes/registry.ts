@@ -12,14 +12,19 @@ export function getThemeById(themeId: string): ResumeTheme | undefined {
 }
 
 export function isThemeId(value: unknown): value is string {
-  return typeof value === "string" && THEMES.some((theme) => theme.id === value);
+  return (
+    typeof value === "string" && THEMES.some((theme) => theme.id === value)
+  );
 }
 
 export function getDefaultColors(theme: ResumeTheme): ThemeColorscheme {
   return { ...theme.defaultColors };
 }
 
-export function isFontInTheme(theme: ResumeTheme, fontId: unknown): fontId is FontId {
+export function isFontInTheme(
+  theme: ResumeTheme,
+  fontId: unknown,
+): fontId is FontId {
   return isFontId(fontId) && theme.fonts.includes(fontId);
 }
 
@@ -27,5 +32,6 @@ export function getDefaultFontId(theme: ResumeTheme): FontId {
   if (!isFontInTheme(theme, theme.defaultFontId)) {
     throw new Error(`Theme ${theme.id} has an invalid default font`);
   }
+
   return theme.defaultFontId;
 }

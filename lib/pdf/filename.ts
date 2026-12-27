@@ -11,8 +11,11 @@ export interface PdfFilenameResult {
  * hyphens. Returns the default Resume-CV.pdf filename when no usable heading
  * text remains.
  */
-export function getResumePdfFilename(heading: string | null | undefined): PdfFilenameResult {
+export function getResumePdfFilename(
+  heading: string | null | undefined,
+): PdfFilenameResult {
   const words = (heading ?? "").match(/[\p{L}\p{N}]+/gu) ?? [];
+
   if (words.length === 0) {
     return { filename: DEFAULT_PDF_FILENAME, isFallback: true };
   }

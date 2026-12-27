@@ -34,7 +34,11 @@ export function Select({
   disabled,
 }: SelectProps) {
   return (
-    <SelectPrimitive.Root value={value} onValueChange={onValueChange} disabled={disabled}>
+    <SelectPrimitive.Root
+      value={value}
+      onValueChange={onValueChange}
+      disabled={disabled}
+    >
       <SelectPrimitive.Trigger
         id={id}
         aria-label={ariaLabel}
@@ -44,7 +48,9 @@ export function Select({
         )}
       >
         <span className="flex min-w-0 items-center gap-1.5">
-          {label ? <span className="text-muted-foreground">{label}:</span> : null}
+          {label ? (
+            <span className="text-muted-foreground">{label}:</span>
+          ) : null}
           <SelectPrimitive.Value placeholder="Select" />
         </span>
         <SelectPrimitive.Icon asChild>
@@ -55,19 +61,21 @@ export function Select({
         <SelectPrimitive.Content
           position="popper"
           sideOffset={4}
-          className="z-50 min-w-[var(--radix-select-trigger-width)] rounded-none border border-border bg-raised p-1 text-xs text-foreground shadow-none"
+          className="z-50 min-w-(--radix-select-trigger-width) rounded-none border border-border bg-raised p-1 text-xs text-foreground shadow-none"
         >
           <SelectPrimitive.Viewport>
             {options.map((option) => (
               <SelectPrimitive.Item
                 key={option.value}
                 value={option.value}
-                className="relative flex cursor-pointer select-none items-center rounded-none pl-7 pr-2 py-1.5 text-xs outline-none data-[highlighted]:bg-surface data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                className="relative flex cursor-pointer select-none items-center rounded-none pl-7 pr-2 py-1.5 text-xs outline-none data-highlighted:bg-surface data-disabled:pointer-events-none data-disabled:opacity-50"
               >
                 <SelectPrimitive.ItemIndicator className="absolute left-2 inline-flex">
                   <Check className="h-3 w-3 text-primary" aria-hidden="true" />
                 </SelectPrimitive.ItemIndicator>
-                <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
+                <SelectPrimitive.ItemText>
+                  {option.label}
+                </SelectPrimitive.ItemText>
               </SelectPrimitive.Item>
             ))}
           </SelectPrimitive.Viewport>

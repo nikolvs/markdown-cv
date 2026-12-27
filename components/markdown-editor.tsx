@@ -28,9 +28,20 @@ const markdownHighlightStyle = HighlightStyle.define([
   { tag: tags.emphasis, color: "var(--foreground)", fontStyle: "italic" },
   { tag: tags.monospace, color: "var(--foreground)" },
   { tag: tags.list, color: "var(--foreground)" },
-  { tag: [tags.link, tags.url], color: "var(--primary)", textDecoration: "underline" },
   {
-    tag: [tags.processingInstruction, tags.meta, tags.contentSeparator, tags.punctuation, tags.comment, tags.quote],
+    tag: [tags.link, tags.url],
+    color: "var(--primary)",
+    textDecoration: "underline",
+  },
+  {
+    tag: [
+      tags.processingInstruction,
+      tags.meta,
+      tags.contentSeparator,
+      tags.punctuation,
+      tags.comment,
+      tags.quote,
+    ],
     color: "var(--editor-muted)",
   },
   {
@@ -110,10 +121,16 @@ export function MarkdownEditor({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
-  onChangeRef.current = onChange;
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    onChangeRef.current = onChange;
+  });
+
+  useEffect(() => {
+    if (!containerRef.current) {
+      return;
+    }
+
     const state = EditorState.create({
       doc: value,
       extensions: [
@@ -122,7 +139,10 @@ export function MarkdownEditor({
         syntaxHighlighting(markdownHighlightStyle),
         EditorState.tabSize.of(2),
         EditorView.lineWrapping,
-        EditorView.contentAttributes.of({ "aria-label": ariaLabel, spellcheck: "true" }),
+        EditorView.contentAttributes.of({
+          "aria-label": ariaLabel,
+          spellcheck: "true",
+        }),
         editorTheme,
         EditorView.updateListener.of((update) => {
           if (update.docChanged) {
@@ -132,7 +152,9 @@ export function MarkdownEditor({
       ],
     });
     const view = new EditorView({ state, parent: containerRef.current });
+
     viewRef.current = view;
+
     return () => {
       view.destroy();
       viewRef.current = null;
@@ -143,8 +165,13 @@ export function MarkdownEditor({
 
   useEffect(() => {
     const view = viewRef.current;
-    if (!view) return;
+
+    if (!view) {
+      return;
+    }
+
     const current = view.state.doc.toString();
+
     if (current !== value) {
       view.dispatch({
         changes: { from: 0, to: current.length, insert: value },
@@ -156,7 +183,10 @@ export function MarkdownEditor({
     <div
       ref={containerRef}
       data-testid="markdown-editor"
-      className={cn("h-full min-h-0 w-full overflow-hidden bg-editor", className)}
+      className={cn(
+        "h-full min-h-0 w-full overflow-hidden bg-editor",
+        className,
+      )}
     />
   );
 }

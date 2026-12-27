@@ -22,7 +22,13 @@ import {
   loadThemeSettingsState,
   updateThemeColors,
 } from "@/lib/state/theme-settings";
-import type { AppAppearance, AppSettings, ExportSettings, PageSize, ThemeSettings } from "@/lib/state/types";
+import type {
+  AppAppearance,
+  AppSettings,
+  ExportSettings,
+  PageSize,
+  ThemeSettings,
+} from "@/lib/state/types";
 import type { ThemeColorscheme } from "@/lib/themes/colorschemes";
 
 export interface UseWorkspaceStateOptions {
@@ -34,17 +40,25 @@ export function useWorkspaceState(options: UseWorkspaceStateOptions = {}) {
   const { storage, autosaveDelayMs = 300 } = options;
 
   const [markdown, setMarkdownState] = useState(EXAMPLE_RESUME);
-  const [themeSettings, setThemeSettingsState] = useState<ThemeSettings>(getDefaultThemeSettings);
+  const [themeSettings, setThemeSettingsState] = useState<ThemeSettings>(
+    getDefaultThemeSettings,
+  );
   const themeSettingsRef = useRef<ThemeSettings>(getDefaultThemeSettings());
-  const [exportSettings, setExportSettingsState] =
-    useState<ExportSettings>(DEFAULT_EXPORT_SETTINGS);
-  const [appSettings, setAppSettingsState] = useState<AppSettings>(DEFAULT_APP_SETTINGS);
+  const [exportSettings, setExportSettingsState] = useState<ExportSettings>(
+    DEFAULT_EXPORT_SETTINGS,
+  );
+  const [appSettings, setAppSettingsState] =
+    useState<AppSettings>(DEFAULT_APP_SETTINGS);
   const [hydrated, setHydrated] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
 
+  // Storage is client-only: reading it during render would desync the static export's
+  // prerendered HTML from the first client render. Hydrating after mount is deliberate.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- see comment above
     setMarkdownState(loadContent(storage));
     const loadedTheme = loadThemeSettingsState(storage);
+
     themeSettingsRef.current = loadedTheme;
     setThemeSettingsState(loadedTheme);
     setExportSettingsState(loadExportSettings(storage));
@@ -54,37 +68,58 @@ export function useWorkspaceState(options: UseWorkspaceStateOptions = {}) {
 
   // Apply appearance only to the app chrome root; resume styles never use these CSS variables.
   useEffect(() => {
-    if (typeof document === "undefined") return;
-    document.documentElement.classList.toggle("dark", appSettings.appAppearance === "dark");
+    if (typeof document === "undefined") {
+      return;
+    }
+
+    document.documentElement.classList.toggle(
+      "dark",
+      appSettings.appAppearance === "dark",
+    );
   }, [appSettings.appAppearance]);
 
   const pendingContentRef = useRef<string | null>(null);
 
   // Debounced Markdown autosave.
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated) {
+      return;
+    }
+
     pendingContentRef.current = markdown;
     const timer = setTimeout(() => {
       setSaveFailed(!saveContent(markdown, storage));
       pendingContentRef.current = null;
     }, autosaveDelayMs);
+
     return () => clearTimeout(timer);
   }, [markdown, hydrated, autosaveDelayMs, storage]);
 
   // Flush the pending edit before the page hides or the workspace unmounts.
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated) {
+      return;
+    }
+
     const flush = () => {
       const pending = pendingContentRef.current;
-      if (pending === null) return;
+
+      if (pending === null) {
+        return;
+      }
+
       pendingContentRef.current = null;
       setSaveFailed(!saveContent(pending, storage));
     };
     const handleVisibility = () => {
-      if (document.visibilityState === "hidden") flush();
+      if (document.visibilityState === "hidden") {
+        flush();
+      }
     };
+
     window.addEventListener("pagehide", flush);
     document.addEventListener("visibilitychange", handleVisibility);
+
     return () => {
       window.removeEventListener("pagehide", flush);
       document.removeEventListener("visibilitychange", handleVisibility);
@@ -116,8 +151,13 @@ export function useWorkspaceState(options: UseWorkspaceStateOptions = {}) {
   const setColors = useCallback(
     (colors: ThemeColorscheme): string | null => {
       const result = updateThemeColors(themeSettingsRef.current, colors);
-      if (result.error) return result.error;
+
+      if (result.error) {
+        return result.error;
+      }
+
       commitThemeSettings(result.settings);
+
       return null;
     },
     [commitThemeSettings],
@@ -133,6 +173,7 @@ export function useWorkspaceState(options: UseWorkspaceStateOptions = {}) {
   const setPageSize = useCallback(
     (pageSize: PageSize) => {
       const next: ExportSettings = { ...exportSettings, pageSize };
+
       setExportSettingsState(next);
       setSaveFailed(!saveExportSettings(next, storage));
     },
@@ -142,6 +183,7 @@ export function useWorkspaceState(options: UseWorkspaceStateOptions = {}) {
   const setAppearance = useCallback(
     (appAppearance: AppAppearance) => {
       const next: AppSettings = { ...appSettings, appAppearance };
+
       setAppSettingsState(next);
       setSaveFailed(!saveAppSettings(next, storage));
     },
@@ -152,6 +194,7 @@ export function useWorkspaceState(options: UseWorkspaceStateOptions = {}) {
     const next: AppSettings = {
       appAppearance: appSettings.appAppearance === "light" ? "dark" : "light",
     };
+
     setAppSettingsState(next);
     setSaveFailed(!saveAppSettings(next, storage));
   }, [appSettings, storage]);
@@ -159,9 +202,11 @@ export function useWorkspaceState(options: UseWorkspaceStateOptions = {}) {
   const restoreExample = useCallback(() => {
     // Content-only restore: writes markdown, never touches theme/export/app settings.
     const markdownExample = restoreExampleContent(storage);
+
     // The example is already saved; do not let an older pending edit overwrite it.
     pendingContentRef.current = null;
     setMarkdownState(markdownExample);
+
     return markdownExample;
   }, [storage]);
 

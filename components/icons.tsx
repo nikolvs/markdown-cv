@@ -1,6 +1,9 @@
 import type { SVGProps } from "react";
 
-export function CaretDownIcon({ className, ...props }: SVGProps<SVGSVGElement>) {
+export function CaretDownIcon({
+  className,
+  ...props
+}: SVGProps<SVGSVGElement>) {
   return (
     <svg
       viewBox="0 0 10 6"

@@ -35,12 +35,16 @@ export function AppearanceToggle({
       data-appearance={appearance}
       onClick={onToggle}
       className={cn(
-        "rounded-full border-0 bg-transparent p-0 hover:bg-[var(--icon-bg)]",
+        "rounded-full border-0 bg-transparent p-0 hover:bg-(--icon-bg)",
         size === "lg" ? "h-12 w-12 [&_svg]:size-5" : "h-8 w-8 [&_svg]:size-4",
         className,
       )}
     >
-      {isDark ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" fill="currentColor" />}
+      {isDark ? (
+        <Moon aria-hidden="true" />
+      ) : (
+        <Sun aria-hidden="true" fill="currentColor" />
+      )}
     </Button>
   );
 }

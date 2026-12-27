@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 
 export function downloadBlobUrl(blobUrl: string, filename: string): void {
   const anchor = document.createElement("a");
+
   anchor.href = blobUrl;
   anchor.download = filename;
   anchor.rel = "noopener";
@@ -49,17 +50,25 @@ export function DownloadButton({
   const disabled = !blobUrl || !blob || pageCount < 1;
 
   const performDownload = () => {
-    if (!blobUrl) return;
+    if (!blobUrl) {
+      return;
+    }
+
     downloadBlobUrl(blobUrl, filename);
     onDownload?.(filename);
   };
 
   const handleClick = () => {
-    if (disabled) return;
-    if (isFallback) {
-      setWarningOpen(true);
+    if (disabled) {
       return;
     }
+
+    if (isFallback) {
+      setWarningOpen(true);
+
+      return;
+    }
+
     performDownload();
   };
 
@@ -81,8 +90,8 @@ export function DownloadButton({
           <AlertDialogHeader>
             <AlertDialogTitle>Use default filename?</AlertDialogTitle>
             <AlertDialogDescription>
-              No usable top-level heading was found. The PDF will be downloaded as{" "}
-              {DEFAULT_PDF_FILENAME}.
+              No usable top-level heading was found. The PDF will be downloaded
+              as {DEFAULT_PDF_FILENAME}.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -93,7 +102,10 @@ export function DownloadButton({
               </Button>
             </AlertDialogCancel>
             <AlertDialogAction asChild>
-              <Button onClick={performDownload} data-testid="download-warning-confirm">
+              <Button
+                onClick={performDownload}
+                data-testid="download-warning-confirm"
+              >
                 <Download aria-hidden="true" />
                 Download
               </Button>

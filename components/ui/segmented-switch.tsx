@@ -55,6 +55,7 @@ export function SegmentedSwitch<T extends string>({
       />
       {options.map((option) => {
         const active = option.value === value;
+
         return (
           <button
             key={option.value}

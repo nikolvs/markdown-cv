@@ -45,6 +45,7 @@ const CUSTOM_COLORS: ThemeColorscheme = {
 describe("theme settings state and validation", () => {
   it("defaults to the first theme with default colors and font", () => {
     const defaults = getDefaultThemeSettings();
+
     expect(defaults).toEqual({
       themeId: classic.id,
       colors: getDefaultColors(classic),
@@ -61,25 +62,43 @@ describe("theme settings state and validation", () => {
 
     expect(changeTheme(start, "does-not-exist")).toEqual(start);
     expect(changeTheme(start, 42)).toEqual(start);
-    expect(changeFont(start, "carlito")).toEqual({ ...start, fontId: "carlito" });
+
+    expect(changeFont(start, "carlito")).toEqual({
+      ...start,
+      fontId: "carlito",
+    });
+
     expect(changeFont(start, "not-a-font")).toEqual(start);
 
-    const validEdit = updateThemeColors(start, { ...start.colors, accent: "#6d28d9" });
+    const validEdit = updateThemeColors(start, {
+      ...start.colors,
+      accent: "#6d28d9",
+    });
+
     expect(validEdit.error).toBeNull();
     expect(validEdit.settings.colors.accent).toBe("#6D28D9");
     expect(validEdit.settings.colors.ink).toBe(start.colors.ink);
 
     for (const bad of ["oops", "#FFF", "#GGGGGG"]) {
       const res = updateThemeColors(start, { ...start.colors, accent: bad });
+
       expect(res.error).toMatch(/valid 6-digit hex/i);
       expect(res.settings).toEqual(start);
     }
 
-    const green = updateThemeColors(start, { ...start.colors, accent: "#16A34A" });
+    const green = updateThemeColors(start, {
+      ...start.colors,
+      accent: "#16A34A",
+    });
+
     expect(green.error).toMatch(/green/i);
     expect(green.settings).toEqual(start);
 
-    const lowContrast = updateThemeColors(start, { ...start.colors, muted: "#BBBBBB" });
+    const lowContrast = updateThemeColors(start, {
+      ...start.colors,
+      muted: "#BBBBBB",
+    });
+
     expect(lowContrast.error).toMatch(/contrast/i);
     expect(lowContrast.settings).toEqual(start);
   });
@@ -94,7 +113,9 @@ describe("theme settings state and validation", () => {
       rule: "#334155",
       link: "#60a5fa",
     });
+
     expect(dark.error).toBeNull();
+
     expect(dark.settings.colors).toEqual({
       paper: "#0F172A",
       ink: "#F8FAFC",
@@ -104,27 +125,44 @@ describe("theme settings state and validation", () => {
       link: "#60A5FA",
     });
 
-    const invalid = updateThemeColors(start, { ...start.colors, paper: "#0F172A" });
+    const invalid = updateThemeColors(start, {
+      ...start.colors,
+      paper: "#0F172A",
+    });
+
     expect(invalid.error).toMatch(/contrast/i);
     expect(invalid.settings).toEqual(start);
   });
 
   it("accepts supported font changes within the active theme", () => {
     const start = getDefaultThemeSettings();
+
     expect(changeFont(start, "tinos")).toEqual({ ...start, fontId: "tinos" });
     expect(changeFont(start, "not-owned")).toEqual(start);
   });
 
   it("falls back to documented defaults for missing or invalid persisted values", () => {
     const defaults = getDefaultThemeSettings();
+
     expect(normalizeThemeSettings(null)).toEqual(defaults);
-    expect(normalizeThemeSettings({ themeId: "unknown", colors: CUSTOM_COLORS, fontId: "nope" })).toEqual(defaults);
+
+    expect(
+      normalizeThemeSettings({
+        themeId: "unknown",
+        colors: CUSTOM_COLORS,
+        fontId: "nope",
+      }),
+    ).toEqual(defaults);
 
     // Valid theme, invalid font + invalid tokens -> theme defaults per invalid field.
     expect(
       normalizeThemeSettings({
         themeId: "modern",
-        colors: { ...getDefaultColors(modern), muted: "bad", accent: "#16A34A" },
+        colors: {
+          ...getDefaultColors(modern),
+          muted: "bad",
+          accent: "#16A34A",
+        },
         fontId: "not-a-font",
       }),
     ).toEqual({
@@ -137,7 +175,11 @@ describe("theme settings state and validation", () => {
     expect(
       normalizeThemeSettings({
         themeId: "classic",
-        colors: { ...getDefaultColors(classic), accent: "#6D28D9", muted: "bad" },
+        colors: {
+          ...getDefaultColors(classic),
+          accent: "#6D28D9",
+          muted: "bad",
+        },
         fontId: "not-a-font",
       }),
     ).toEqual({
@@ -162,14 +204,20 @@ describe("theme settings state and validation", () => {
 
   it("loads corrupted persisted theme settings with per-token defaults", () => {
     const storage = new MemoryStorage();
+
     storage.setItem(
       STORAGE_KEYS.themeSettings,
       JSON.stringify({
         themeId: "compact",
-        colors: { ...getDefaultColors(compact), accent: "#6D28D9", ink: "bogus" },
+        colors: {
+          ...getDefaultColors(compact),
+          accent: "#6D28D9",
+          ink: "bogus",
+        },
         fontId: "bogus",
       }),
     );
+
     expect(loadThemeSettingsState(storage)).toEqual({
       themeId: compact.id,
       colors: { ...getDefaultColors(compact), accent: "#6D28D9" },
@@ -182,12 +230,14 @@ describe("theme settings state and validation", () => {
 
   it("persists custom colors and reloads them", () => {
     const storage = new MemoryStorage();
+
     expect(
       saveThemeSettings(
         { themeId: "classic", colors: CUSTOM_COLORS, fontId: "gelasio" },
         storage,
       ),
     ).toBe(true);
+
     expect(loadThemeSettingsState(storage)).toEqual({
       themeId: "classic",
       colors: CUSTOM_COLORS,
@@ -197,7 +247,12 @@ describe("theme settings state and validation", () => {
 
   it("theme switching resets colors and font but preserves export settings and app appearance", () => {
     const storage = new MemoryStorage();
-    const initial = { themeId: "classic", colors: CUSTOM_COLORS, fontId: "tinos" };
+    const initial = {
+      themeId: "classic",
+      colors: CUSTOM_COLORS,
+      fontId: "tinos",
+    };
+
     saveThemeSettings(initial, storage);
     saveExportSettings({ pageSize: "Letter" }, storage);
     saveAppSettings({ appAppearance: "dark" }, storage);
@@ -206,6 +261,7 @@ describe("theme settings state and validation", () => {
     const appBefore = storage.getItem(STORAGE_KEYS.appSettings);
 
     const switched = changeTheme(initial, "modern");
+
     expect(switched).toEqual({
       themeId: "modern",
       colors: getDefaultColors(modern),
