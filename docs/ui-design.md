@@ -1,8 +1,14 @@
 # UI Design Guidelines
 
 This document captures the app-chrome and resume-preview design conventions for
-Markdown CV. The source of truth for app-chrome visuals is the Penpot design
-file (Desktop Frames, Mobile Frames, Component Library, Resume Themes).
+Markdown CV. The source of truth for shipped app-chrome visuals is the code
+(`app/globals.css` tokens and the shadcn/ui components). The Penpot design file
+(Desktop Frames, Mobile Frames, Component Library, Resume Themes) is where new
+designs are drafted and reviewed.
+
+New screens and visual redesigns are drafted in Penpot and reviewed before
+implementation. Small fixes (spacing, contrast, copy, bug fixes) go straight to
+code.
 
 ## Color policy
 

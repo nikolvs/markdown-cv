@@ -14,10 +14,8 @@ next-env.d.ts
 .env.*
 !.env.example
 
-# local design / MCP files
-design-previews/
+# local tooling (pi agent config)
 .pi/
-.vercel/
 
 # misc
 .DS_Store
