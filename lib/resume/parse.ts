@@ -6,8 +6,12 @@ import type { Inline, ResumeBlock, ResumeModel } from "./types";
 const ALLOWED_LINK = /^(https?:\/\/|mailto:|tel:)/i;
 
 function sanitizeUrl(url: string | undefined | null): string | null {
-  if (!url) return null;
+  if (!url) {
+    return null;
+  }
+
   const trimmed = url.trim();
+
   return ALLOWED_LINK.test(trimmed) ? trimmed : null;
 }
 
@@ -33,7 +37,10 @@ function convertInline(nodes: PhrasingContent[]): Inline[] {
   for (const node of nodes) {
     switch (node.type) {
       case "text":
-        if (node.value) out.push({ type: "text", text: node.value });
+        if (node.value) {
+          out.push({ type: "text", text: node.value });
+        }
+
         break;
       case "strong":
         out.push({ type: "strong", children: convertInline(node.children) });
@@ -46,14 +53,21 @@ function convertInline(nodes: PhrasingContent[]): Inline[] {
         break;
       case "link": {
         const url = sanitizeUrl(node.url);
+
         if (url) {
-          out.push({ type: "link", url, children: convertInline(node.children) });
+          out.push({
+            type: "link",
+            url,
+            children: convertInline(node.children),
+          });
         } else {
           // Unsafe or unsupported schemes keep their visible text but are not links.
           out.push(...convertInline(node.children));
         }
+
         break;
       }
+
       case "break":
         out.push({ type: "text", text: " " });
         break;
@@ -73,8 +87,14 @@ function convertInline(nodes: PhrasingContent[]): Inline[] {
 }
 
 function appendItemContent(content: Inline[], next: Inline[]) {
-  if (next.length === 0) return;
-  if (content.length > 0) content.push({ type: "text", text: " " });
+  if (next.length === 0) {
+    return;
+  }
+
+  if (content.length > 0) {
+    content.push({ type: "text", text: " " });
+  }
+
   content.push(...next);
 }
 
@@ -88,11 +108,17 @@ function collectListItem(listItem: ListItem, items: Inline[][]) {
     } else if (child.type === "list") {
       nestedLists.push(child);
     } else if ("children" in child && Array.isArray(child.children)) {
-      appendItemContent(content, convertInline(child.children as PhrasingContent[]));
+      appendItemContent(
+        content,
+        convertInline(child.children as PhrasingContent[]),
+      );
     }
   }
 
-  if (content.length > 0) items.push(content);
+  if (content.length > 0) {
+    items.push(content);
+  }
+
   for (const nested of nestedLists) {
     for (const nestedItem of nested.children) {
       collectListItem(nestedItem, items);
@@ -109,6 +135,7 @@ export function parseResumeMarkdown(markdown: string): ResumeModel {
     switch (node.type) {
       case "heading": {
         const inline = convertInline(node.children);
+
         if (node.depth === 1) {
           blocks.push({ type: "name", text: inline });
           current = blocks;
@@ -119,39 +146,64 @@ export function parseResumeMarkdown(markdown: string): ResumeModel {
             title: inline,
             children: [],
           };
+
           blocks.push(section);
           currentSection = section;
           current = section.children;
         } else {
-          const siblingContainer = currentSection ? currentSection.children : blocks;
+          const siblingContainer = currentSection
+            ? currentSection.children
+            : blocks;
           const section: Extract<ResumeBlock, { type: "section" }> = {
             type: "section",
             title: inline,
             children: [],
           };
+
           siblingContainer.push(section);
           current = section.children;
         }
+
         break;
       }
+
       case "paragraph": {
-        current.push({ type: "paragraph", content: convertInline(node.children) });
+        current.push({
+          type: "paragraph",
+          content: convertInline(node.children),
+        });
+
         break;
       }
+
       case "list": {
         const items: Inline[][] = [];
-        for (const item of node.children) collectListItem(item, items);
+
+        for (const item of node.children) {
+          collectListItem(item, items);
+        }
+
         current.push({ type: "list", ordered: Boolean(node.ordered), items });
         break;
       }
+
       case "code": {
-        current.push({ type: "paragraph", content: [{ type: "code", text: node.value }] });
+        current.push({
+          type: "paragraph",
+          content: [{ type: "code", text: node.value }],
+        });
+
         break;
       }
+
       case "blockquote": {
-        for (const child of node.children) handleNode(child as RootContent);
+        for (const child of node.children) {
+          handleNode(child as RootContent);
+        }
+
         break;
       }
+
       default:
         // thematic breaks, definitions, html blocks, etc. are not rendered.
         break;
@@ -159,14 +211,20 @@ export function parseResumeMarkdown(markdown: string): ResumeModel {
   };
 
   try {
-    const tree = unified().use(remarkParse).parse(markdown ?? "") as Root;
-    for (const node of tree.children) handleNode(node);
+    const tree = unified()
+      .use(remarkParse)
+      .parse(markdown ?? "") as Root;
+
+    for (const node of tree.children) {
+      handleNode(node);
+    }
   } catch {
     return { title: "", blocks: [] };
   }
 
   const firstHeading = blocks.find(
-    (block): block is Extract<ResumeBlock, { type: "name" }> => block.type === "name",
+    (block): block is Extract<ResumeBlock, { type: "name" }> =>
+      block.type === "name",
   );
 
   return {

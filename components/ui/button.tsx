@@ -8,7 +8,8 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:opacity-90",
-        secondary: "border border-border bg-raised text-foreground hover:bg-surface",
+        secondary:
+          "border border-border bg-raised text-foreground hover:bg-surface",
         ghost: "text-foreground hover:bg-surface",
         destructive: "bg-destructive text-white hover:opacity-90",
       },
@@ -28,7 +29,8 @@ export const buttonVariants = cva(
 );
 
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+  extends
+    React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {}
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(

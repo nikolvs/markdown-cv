@@ -7,16 +7,22 @@ function getView() {
   const wrapper = screen.getByTestId("markdown-editor");
   const editorDom = wrapper.querySelector(".cm-editor") as HTMLElement;
   const view = EditorView.findFromDOM(editorDom);
-  if (!view) throw new Error("CodeMirror EditorView not found");
+
+  if (!view) {
+    throw new Error("CodeMirror EditorView not found");
+  }
+
   return view;
 }
 
 describe("MarkdownEditor", () => {
   it("renders CodeMirror with markdown support and reports typing and paste changes", () => {
     const onChange = vi.fn();
+
     render(<MarkdownEditor value="# Start" onChange={onChange} />);
 
     const view = getView();
+
     expect(view.state.doc.toString()).toBe("# Start");
 
     // Typing: insert text through a CodeMirror transaction.
@@ -26,6 +32,7 @@ describe("MarkdownEditor", () => {
         userEvent: "input.type",
       });
     });
+
     expect(onChange).toHaveBeenLastCalledWith("Hello # Start");
 
     // Paste: insert pasted text through a paste transaction.
@@ -35,13 +42,17 @@ describe("MarkdownEditor", () => {
         userEvent: "input.paste",
       });
     });
+
     expect(onChange).toHaveBeenLastCalledWith("Hello # Start\nPasted line");
   });
 
   it("syncs external value changes (e.g. restore example) into the editor", () => {
     const onChange = vi.fn();
-    const { rerender } = render(<MarkdownEditor value="# One" onChange={onChange} />);
+    const { rerender } = render(
+      <MarkdownEditor value="# One" onChange={onChange} />,
+    );
     const view = getView();
+
     expect(view.state.doc.toString()).toBe("# One");
 
     rerender(<MarkdownEditor value="# Restored" onChange={onChange} />);

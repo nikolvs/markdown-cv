@@ -37,16 +37,19 @@ describe("theme registry", () => {
       expect(theme).not.toHaveProperty("defaultColorschemeId");
       expect(validateColorscheme(getDefaultColors(theme))).toEqual([]);
       expect(theme.fonts).toEqual(ATS_FONT_IDS);
+
       for (const fontId of theme.fonts) {
         expect(isFontId(fontId)).toBe(true);
         expect(ATS_FONT_IDS).toContain(fontId);
       }
+
       expect(isFontInTheme(theme, theme.defaultFontId)).toBe(true);
     }
   });
 
   it("renders every theme × color set × font × page size without error", async () => {
     const pageSizes = ["A4", "Letter"] as const;
+
     for (const theme of THEMES) {
       for (const colors of [getDefaultColors(theme), CUSTOM_COLORS]) {
         for (const fontId of theme.fonts) {
@@ -57,7 +60,10 @@ describe("theme registry", () => {
               font: fontId,
               pageSize,
             });
-            const buffer = await renderToBuffer(element as Parameters<typeof renderToBuffer>[0]);
+            const buffer = await renderToBuffer(
+              element as Parameters<typeof renderToBuffer>[0],
+            );
+
             expect(buffer.subarray(0, 5).toString()).toBe("%PDF-");
             expect(buffer.length).toBeGreaterThan(1000);
           }
@@ -73,6 +79,7 @@ describe("theme registry", () => {
       ["A4", 595.28, 841.89],
       ["Letter", 612, 792],
     ];
+
     for (const [pageSize, expectedWidth, expectedHeight] of sizes) {
       const element = createElement(theme.component, {
         model,
@@ -80,13 +87,16 @@ describe("theme registry", () => {
         font: theme.defaultFontId,
         pageSize,
       });
-      const buffer = await renderToBuffer(element as Parameters<typeof renderToBuffer>[0]);
+      const buffer = await renderToBuffer(
+        element as Parameters<typeof renderToBuffer>[0],
+      );
       const loadingTask = pdfjs.getDocument({
         data: new Uint8Array(buffer),
       });
       const doc = await loadingTask.promise;
       const page = await doc.getPage(1);
       const viewport = page.getViewport({ scale: 1 });
+
       expect(viewport.width).toBeCloseTo(expectedWidth, 1);
       expect(viewport.height).toBeCloseTo(expectedHeight, 1);
       await loadingTask.destroy();
@@ -114,20 +124,33 @@ describe("theme registry", () => {
       const source = fs.readFileSync(path.join(themesDir, file), "utf8");
 
       for (const pattern of forbidden) {
-        expect(source, `${file} matched forbidden ${pattern}`).not.toMatch(pattern);
+        expect(source, `${file} matched forbidden ${pattern}`).not.toMatch(
+          pattern,
+        );
       }
 
       // Only StyleSheet may be imported from @react-pdf/renderer.
-      const reactPdfImport = source.match(/import\s*\{([^}]*)\}\s*from\s*["']@react-pdf\/renderer["']/);
+      const reactPdfImport = source.match(
+        /import\s*\{([^}]*)\}\s*from\s*["']@react-pdf\/renderer["']/,
+      );
+
       if (reactPdfImport) {
         const names = reactPdfImport[1]
           .split(",")
           .map((s) => s.trim())
           .filter(Boolean);
-        expect(names, `${file} imports disallowed react-pdf components`).toEqual(["StyleSheet"]);
+
+        expect(
+          names,
+          `${file} imports disallowed react-pdf components`,
+        ).toEqual(["StyleSheet"]);
       }
 
-      if (file !== "registry.ts" && file !== "types.ts" && file !== "colorschemes.ts") {
+      if (
+        file !== "registry.ts" &&
+        file !== "types.ts" &&
+        file !== "colorschemes.ts"
+      ) {
         expect(source).toContain("ResumeDocumentBody");
         expect(source).toContain("ResumePageShell");
       }

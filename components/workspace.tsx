@@ -1,13 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Check, SlidersHorizontal } from "lucide-react";
 import { AppearanceToggle } from "@/components/appearance-toggle";
 import { DownloadButton } from "@/components/download-button";
 import { MarkdownEditor } from "@/components/markdown-editor";
 import { PreviewPane } from "@/components/preview-pane";
 import { RestoreExampleButton } from "@/components/restore-example-button";
-import { ExportSettingsControl, ThemeSettingsControls } from "@/components/settings-controls";
+import {
+  ExportSettingsControl,
+  ThemeSettingsControls,
+} from "@/components/settings-controls";
 import { Button } from "@/components/ui/button";
 import { SegmentedSwitch } from "@/components/ui/segmented-switch";
 import { Sheet } from "@/components/ui/sheet";
@@ -36,17 +39,30 @@ interface SettingsProps {
   onPageSizeChange: (pageSize: PageSize) => void;
 }
 
-export function Workspace({ storage, autosaveDelayMs, pdfDebounceMs }: WorkspaceProps = {}) {
+export function Workspace({
+  storage,
+  autosaveDelayMs,
+  pdfDebounceMs,
+}: WorkspaceProps = {}) {
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const workspace = useWorkspaceState({ storage, autosaveDelayMs });
   const [mobileView, setMobileView] = useState<MobileView>("edit");
   const [customizeOpen, setCustomizeOpen] = useState(false);
+  const [lastIsDesktop, setLastIsDesktop] = useState(isDesktop);
 
-  useEffect(() => {
-    if (isDesktop) setCustomizeOpen(false);
-  }, [isDesktop]);
+  // Close the mobile customize sheet when the viewport grows to desktop.
+  if (lastIsDesktop !== isDesktop) {
+    setLastIsDesktop(isDesktop);
 
-  const model = useMemo(() => parseResumeMarkdown(workspace.markdown), [workspace.markdown]);
+    if (isDesktop) {
+      setCustomizeOpen(false);
+    }
+  }
+
+  const model = useMemo(
+    () => parseResumeMarkdown(workspace.markdown),
+    [workspace.markdown],
+  );
 
   // App appearance is intentionally NOT an input to PDF generation.
   const pdf = usePdfGeneration({
@@ -131,7 +147,10 @@ export function Workspace({ storage, autosaveDelayMs, pdfDebounceMs }: Workspace
             onToggleAppearance={workspace.toggleAppearance}
             onRestore={workspace.restoreExample}
           />
-          <div className="flex min-h-0 flex-1 flex-col" data-testid="mobile-layout">
+          <div
+            className="flex min-h-0 flex-1 flex-col"
+            data-testid="mobile-layout"
+          >
             {mobileView === "edit" ? (
               <div className="flex min-h-0 flex-1 flex-col">{editor}</div>
             ) : (
@@ -184,7 +203,11 @@ function DesktopToolbar({
       data-testid="desktop-toolbar"
     >
       <div className="flex shrink-0 items-center gap-4 pl-4">
-        <div role="group" aria-label="Theme settings" className="flex flex-col gap-1.5">
+        <div
+          role="group"
+          aria-label="Theme settings"
+          className="flex flex-col gap-1.5"
+        >
           <span className="text-[10px] font-semibold uppercase leading-none text-muted-foreground">
             Theme settings
           </span>
@@ -197,7 +220,11 @@ function DesktopToolbar({
           />
         </div>
         <div className="h-10 w-px bg-border" aria-hidden="true" />
-        <div role="group" aria-label="Export settings" className="flex flex-col gap-1.5">
+        <div
+          role="group"
+          aria-label="Export settings"
+          className="flex flex-col gap-1.5"
+        >
           <span className="text-[10px] font-semibold uppercase leading-none text-muted-foreground">
             Export settings
           </span>
@@ -215,11 +242,18 @@ function DesktopToolbar({
         className="ml-auto flex h-16 shrink-0 items-center gap-2 pr-3"
       >
         {saveFailed ? (
-          <span role="status" className="text-[11px] font-medium text-destructive">
+          <span
+            role="status"
+            className="text-[11px] font-medium text-destructive"
+          >
             Not saved
           </span>
         ) : null}
-        <AppearanceToggle appearance={appearance} onToggle={onToggleAppearance} size="lg" />
+        <AppearanceToggle
+          appearance={appearance}
+          onToggle={onToggleAppearance}
+          size="lg"
+        />
         <RestoreExampleButton onRestore={onRestore} className="h-12 px-4" />
         <DownloadButton {...download} className="h-12 px-4" />
       </div>
@@ -255,7 +289,11 @@ function MobileTopBar({
           {saveFailed ? "Not saved" : "Autosaved"}
         </span>
         <RestoreExampleButton iconOnly onRestore={onRestore} />
-        <AppearanceToggle appearance={appearance} onToggle={onToggleAppearance} size="sm" />
+        <AppearanceToggle
+          appearance={appearance}
+          onToggle={onToggleAppearance}
+          size="sm"
+        />
       </div>
     </header>
   );
@@ -279,7 +317,7 @@ function MobileBottomBar({
 }) {
   return (
     <div
-      className="flex h-[60px] shrink-0 items-center gap-1.5 border-t border-border bg-surface px-[9px]"
+      className="flex h-15 shrink-0 items-center gap-1.5 border-t border-border bg-surface px-[9px]"
       data-testid="mobile-bottom-bar"
     >
       <SegmentedSwitch
@@ -296,14 +334,14 @@ function MobileBottomBar({
         variant="secondary"
         onClick={onOpenCustomize}
         data-testid="customize-button"
-        className="h-8 w-[92px] shrink-0 gap-1 px-0 text-[11px] [&_svg]:size-3"
+        className="h-8 w-23 shrink-0 gap-1 px-0 text-[11px] [&_svg]:size-3"
       >
         <SlidersHorizontal aria-hidden="true" />
         Customize
       </Button>
       <DownloadButton
         {...download}
-        className="h-8 w-[88px] shrink-0 gap-1 px-0 text-[11px] [&_svg]:size-3"
+        className="h-8 w-22 shrink-0 gap-1 px-0 text-[11px] [&_svg]:size-3"
       />
     </div>
   );
@@ -336,7 +374,11 @@ function CustomizeSheet({
       }
     >
       <div className="flex flex-col gap-4">
-        <section role="group" aria-label="Theme settings" className="flex flex-col gap-3">
+        <section
+          role="group"
+          aria-label="Theme settings"
+          className="flex flex-col gap-3"
+        >
           <h3 className="text-[10px] font-semibold uppercase leading-none text-muted-foreground">
             Theme settings
           </h3>
@@ -349,7 +391,11 @@ function CustomizeSheet({
           />
         </section>
         <div className="h-px bg-border" aria-hidden="true" />
-        <section role="group" aria-label="Export settings" className="flex flex-col gap-3">
+        <section
+          role="group"
+          aria-label="Export settings"
+          className="flex flex-col gap-3"
+        >
           <h3 className="text-[10px] font-semibold uppercase leading-none text-muted-foreground">
             Export settings
           </h3>
@@ -363,4 +409,3 @@ function CustomizeSheet({
     </Sheet>
   );
 }
-

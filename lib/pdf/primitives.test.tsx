@@ -1,6 +1,11 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, it } from "vitest";
-import { Document, Page, StyleSheet, renderToBuffer } from "@react-pdf/renderer";
+import {
+  Document,
+  Page,
+  StyleSheet,
+  renderToBuffer,
+} from "@react-pdf/renderer";
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import { parseResumeMarkdown } from "@/lib/resume/parse";
 import { registerBundledFonts } from "./fonts";
@@ -15,7 +20,12 @@ const styles: ResumePrimitiveStyles = StyleSheet.create({
   section: { marginTop: 10 },
   sectionTitle: { ...base, fontSize: 12, fontWeight: 700, marginBottom: 4 },
   subsection: { marginTop: 4 },
-  subsectionTitle: { ...base, fontSize: 10.5, fontWeight: 700, marginBottom: 2 },
+  subsectionTitle: {
+    ...base,
+    fontSize: 10.5,
+    fontWeight: 700,
+    marginBottom: 2,
+  },
   paragraph: { ...base, marginBottom: 4 },
   list: { marginBottom: 4 },
   listItem: { flexDirection: "row", marginBottom: 2 },
@@ -44,7 +54,9 @@ async function renderAndExtract(markdown: string) {
   const page = await doc.getPage(1);
   const content = await page.getTextContent();
   const items = content.items
-    .map((item) => ("str" in item ? { str: item.str, height: item.height } : null))
+    .map((item) =>
+      "str" in item ? { str: item.str, height: item.height } : null,
+    )
     .filter((item): item is { str: string; height: number } => item !== null);
   const text = items.map((item) => item.str).join(" ");
   const annotations = await page.getAnnotations();
@@ -52,7 +64,9 @@ async function renderAndExtract(markdown: string) {
     .filter((a) => a.subtype === "Link")
     .map((a) => a.unsafeUrl || a.url)
     .filter((url): url is string => typeof url === "string");
+
   await loadingTask.destroy();
+
   return {
     buffer,
     text,
@@ -96,10 +110,19 @@ Design systems, Research
       "Design systems, Research",
     ];
     let lastIndex = -1;
+
     for (const needle of order) {
       const idx = normalized.indexOf(needle);
-      expect(idx, `expected to find "${needle}" in extracted text: ${normalized}`).toBeGreaterThan(-1);
-      expect(idx, `expected "${needle}" after previous block`).toBeGreaterThan(lastIndex);
+
+      expect(
+        idx,
+        `expected to find "${needle}" in extracted text: ${normalized}`,
+      ).toBeGreaterThan(-1);
+
+      expect(idx, `expected "${needle}" after previous block`).toBeGreaterThan(
+        lastIndex,
+      );
+
       lastIndex = idx;
     }
 
@@ -122,6 +145,7 @@ Design systems, Research
         "http://example.com/old",
       ]),
     );
+
     expect(text).toContain("jane@example.com");
     expect(text).toContain("(555) 123-4567");
     expect(text).toContain("Site");
@@ -137,6 +161,7 @@ Design systems, Research
 `;
     const { text } = await renderAndExtract(md);
     const normalized = text.replace(/\s+/g, " ");
+
     expect(normalized).toContain("Bold");
     expect(normalized).toContain("italic");
     expect(normalized).toContain("code");
@@ -154,10 +179,13 @@ Design systems, Research
 **References available on request**
 `;
     const { items } = await renderAndExtract(md);
-    const headline = items.find((item) => item.str.includes("Software Engineer"));
+    const headline = items.find((item) =>
+      item.str.includes("Software Engineer"),
+    );
     const boldParagraph = items.find((item) =>
       item.str.includes("References available on request"),
     );
+
     expect(headline).toBeDefined();
     expect(boldParagraph).toBeDefined();
     expect(headline!.height).toBeGreaterThan(boldParagraph!.height);
@@ -168,6 +196,7 @@ Design systems, Research
 Before ![photo](photo.png) After
 `;
     const { text, buffer } = await renderAndExtract(md);
+
     expect(text.replace(/\s+/g, " ")).toContain("Before");
     expect(text.replace(/\s+/g, " ")).toContain("After");
     // No raster image XObjects should be present in the generated PDF.

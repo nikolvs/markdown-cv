@@ -43,12 +43,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isThemeSettings(value: unknown): value is ThemeSettings {
-  if (!isRecord(value) || !isRecord(value.colors)) return false;
+  if (!isRecord(value) || !isRecord(value.colors)) {
+    return false;
+  }
+
   return (
     typeof value.themeId === "string" &&
     typeof value.fontId === "string" &&
     ["paper", "ink", "muted", "accent", "rule", "link"].every(
-      (token) => typeof (value.colors as Record<string, unknown>)[token] === "string",
+      (token) =>
+        typeof (value.colors as Record<string, unknown>)[token] === "string",
     )
   );
 }
@@ -63,71 +67,107 @@ const themeValidation: ThemeSettingsValidation = {
           colors: { ...value.colors },
           fontId: value.fontId,
         }
-      : { ...DEFAULT_THEME_SETTINGS, colors: { ...DEFAULT_THEME_SETTINGS.colors } },
+      : {
+          ...DEFAULT_THEME_SETTINGS,
+          colors: { ...DEFAULT_THEME_SETTINGS.colors },
+        },
 };
 
 describe("persistence", () => {
   it("seeds the example resume on empty storage and writes the content key", () => {
     const storage = new MemoryStorage();
+
     expect(loadContent(storage)).toBe(EXAMPLE_RESUME);
-    expect(JSON.parse(storage.getItem(STORAGE_KEYS.content) as string)).toEqual({
-      markdown: EXAMPLE_RESUME,
-    });
-    expect(loadThemeSettings(storage, themeValidation)).toEqual(DEFAULT_THEME_SETTINGS);
+
+    expect(JSON.parse(storage.getItem(STORAGE_KEYS.content) as string)).toEqual(
+      {
+        markdown: EXAMPLE_RESUME,
+      },
+    );
+
+    expect(loadThemeSettings(storage, themeValidation)).toEqual(
+      DEFAULT_THEME_SETTINGS,
+    );
+
     expect(loadExportSettings(storage)).toEqual(DEFAULT_EXPORT_SETTINGS);
     expect(loadAppSettings(storage)).toEqual(DEFAULT_APP_SETTINGS);
   });
 
   it("restores saved content, editable theme colors, export, and appearance on reload", () => {
     const storage = new MemoryStorage();
+
     expect(saveContent("# Saved\n\nHello", storage)).toBe(true);
+
     saveThemeSettings(
       { themeId: "classic", colors: CUSTOM_COLORS, fontId: "tinos" },
       storage,
     );
+
     saveExportSettings({ pageSize: "Letter" }, storage);
     saveAppSettings({ appAppearance: "dark" }, storage);
 
     expect(loadContent(storage)).toBe("# Saved\n\nHello");
+
     expect(loadThemeSettings(storage, themeValidation)).toEqual({
       themeId: "classic",
       colors: CUSTOM_COLORS,
       fontId: "tinos",
     });
-    expect(JSON.parse(storage.getItem(STORAGE_KEYS.themeSettings) as string)).toEqual({
+
+    expect(
+      JSON.parse(storage.getItem(STORAGE_KEYS.themeSettings) as string),
+    ).toEqual({
       themeId: "classic",
       colors: CUSTOM_COLORS,
       fontId: "tinos",
     });
+
     expect(loadExportSettings(storage)).toEqual({ pageSize: "Letter" });
     expect(loadAppSettings(storage)).toEqual({ appAppearance: "dark" });
   });
 
   it("falls back to defaults independently per slice when settings are corrupted", () => {
     const storage = new MemoryStorage();
+
     saveContent("# Keep me", storage);
+
     saveThemeSettings(
       { themeId: "classic", colors: CUSTOM_COLORS, fontId: "tinos" },
       storage,
     );
+
     saveExportSettings({ pageSize: "Letter" }, storage);
     saveAppSettings({ appAppearance: "dark" }, storage);
 
     // Corrupt only the export slice.
-    storage.setItem(STORAGE_KEYS.exportSettings, JSON.stringify({ pageSize: "Tabloid" }));
+    storage.setItem(
+      STORAGE_KEYS.exportSettings,
+      JSON.stringify({ pageSize: "Tabloid" }),
+    );
+
     expect(loadExportSettings(storage)).toEqual(DEFAULT_EXPORT_SETTINGS);
+
     expect(loadThemeSettings(storage, themeValidation)).toEqual({
       themeId: "classic",
       colors: CUSTOM_COLORS,
       fontId: "tinos",
     });
+
     expect(loadAppSettings(storage)).toEqual({ appAppearance: "dark" });
     expect(loadContent(storage)).toBe("# Keep me");
 
     // Corrupt only the theme slice and make the app slice invalid JSON.
-    storage.setItem(STORAGE_KEYS.themeSettings, JSON.stringify({ themeId: "nope" }));
+    storage.setItem(
+      STORAGE_KEYS.themeSettings,
+      JSON.stringify({ themeId: "nope" }),
+    );
+
     storage.setItem(STORAGE_KEYS.appSettings, "{not json");
-    expect(loadThemeSettings(storage, themeValidation)).toEqual(DEFAULT_THEME_SETTINGS);
+
+    expect(loadThemeSettings(storage, themeValidation)).toEqual(
+      DEFAULT_THEME_SETTINGS,
+    );
+
     expect(loadAppSettings(storage)).toEqual(DEFAULT_APP_SETTINGS);
     expect(loadExportSettings(storage)).toEqual(DEFAULT_EXPORT_SETTINGS);
     expect(loadContent(storage)).toBe("# Keep me");
@@ -135,6 +175,7 @@ describe("persistence", () => {
 
   it("falls back to the example for corrupted content", () => {
     const storage = new MemoryStorage();
+
     storage.setItem(STORAGE_KEYS.content, JSON.stringify({ markdown: 42 }));
     expect(loadContent(storage)).toBe(EXAMPLE_RESUME);
     storage.setItem(STORAGE_KEYS.content, "not-json");
@@ -150,14 +191,24 @@ describe("persistence", () => {
         throw new Error("quota exceeded");
       },
     };
+
     expect(loadContent(storage)).toBe(EXAMPLE_RESUME);
-    expect(loadThemeSettings(storage, themeValidation)).toEqual(DEFAULT_THEME_SETTINGS);
+
+    expect(loadThemeSettings(storage, themeValidation)).toEqual(
+      DEFAULT_THEME_SETTINGS,
+    );
+
     expect(loadExportSettings(storage)).toEqual(DEFAULT_EXPORT_SETTINGS);
     expect(loadAppSettings(storage)).toEqual(DEFAULT_APP_SETTINGS);
     expect(saveContent("# Keep", storage)).toBe(false);
+
     expect(
-      saveThemeSettings({ themeId: "classic", colors: CUSTOM_COLORS, fontId: "tinos" }, storage),
+      saveThemeSettings(
+        { themeId: "classic", colors: CUSTOM_COLORS, fontId: "tinos" },
+        storage,
+      ),
     ).toBe(false);
+
     expect(saveExportSettings({ pageSize: "Letter" }, storage)).toBe(false);
     expect(saveAppSettings({ appAppearance: "dark" }, storage)).toBe(false);
   });

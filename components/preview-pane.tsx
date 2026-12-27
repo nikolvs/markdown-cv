@@ -46,11 +46,16 @@ function PreviewPaneComponent({
   // Capture prior scroll offset when the blob URL changes so it can be
   // restored after the new PDF frame loads.
   useEffect(() => {
-    if (previousUrlRef.current && blobUrl && previousUrlRef.current !== blobUrl) {
+    if (
+      previousUrlRef.current &&
+      blobUrl &&
+      previousUrlRef.current !== blobUrl
+    ) {
       pendingRestoreRef.current = scrollTopRef.current;
     } else if (!previousUrlRef.current && blobUrl) {
       pendingRestoreRef.current = null;
     }
+
     previousUrlRef.current = blobUrl;
   }, [blobUrl]);
 
@@ -58,15 +63,25 @@ function PreviewPaneComponent({
   // the scroll offset lives in our own container across regenerations.
   useEffect(() => {
     const el = scrollRef.current;
-    if (!el) return;
+
+    if (!el) {
+      return;
+    }
+
     const update = () => setScrollWidth(el.clientWidth);
+
     update();
+
     if (typeof ResizeObserver !== "undefined") {
       const observer = new ResizeObserver(update);
+
       observer.observe(el);
+
       return () => observer.disconnect();
     }
+
     window.addEventListener("resize", update);
+
     return () => window.removeEventListener("resize", update);
   }, [blobUrl]);
 
@@ -78,6 +93,7 @@ function PreviewPaneComponent({
 
   const handleFrameLoad = useCallback(() => {
     const target = pendingRestoreRef.current;
+
     if (target !== null && scrollRef.current) {
       scrollRef.current.scrollTop = target;
       scrollTopRef.current = scrollRef.current.scrollTop;
@@ -87,7 +103,10 @@ function PreviewPaneComponent({
 
   const frameWidth =
     scrollWidth > 0
-      ? Math.min(MAX_PAGE_WIDTH, Math.max(160, scrollWidth - CONTAINER_PADDING * 2))
+      ? Math.min(
+          MAX_PAGE_WIDTH,
+          Math.max(160, scrollWidth - CONTAINER_PADDING * 2),
+        )
       : 540;
   const frameHeight = Math.ceil(
     frameWidth * PAGE_RATIOS[pageSize] * Math.max(1, pageCount),
@@ -97,7 +116,10 @@ function PreviewPaneComponent({
 
   return (
     <div
-      className={cn("relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-canvas", className)}
+      className={cn(
+        "relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-canvas",
+        className,
+      )}
       data-testid="preview-pane"
     >
       {error ? (
@@ -106,7 +128,8 @@ function PreviewPaneComponent({
           data-testid="preview-error"
           className="absolute inset-x-3 top-3 z-20 border border-destructive/40 bg-raised px-3 py-2 text-xs text-destructive"
         >
-          Could not update the PDF preview. {error ? `(${error}) ` : ""}Edit the content or settings to retry.
+          Could not update the PDF preview. {error ? `(${error}) ` : ""}Edit the
+          content or settings to retry.
         </div>
       ) : null}
 

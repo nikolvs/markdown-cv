@@ -1,4 +1,11 @@
-export const COLORSCHEME_TOKENS = ["paper", "ink", "muted", "accent", "rule", "link"] as const;
+export const COLORSCHEME_TOKENS = [
+  "paper",
+  "ink",
+  "muted",
+  "accent",
+  "rule",
+  "link",
+] as const;
 
 export type ColorToken = (typeof COLORSCHEME_TOKENS)[number];
 
@@ -39,11 +46,15 @@ export function isHexColor(value: string): boolean {
 /** Accepts `#RRGGBB` (case-insensitive) and normalizes to uppercase. */
 export function normalizeHexColor(value: string): string | null {
   const trimmed = value.trim();
+
   return HEX_COLOR.test(trimmed) ? trimmed.toUpperCase() : null;
 }
 
 export function hexToRgb(hex: string): [number, number, number] | null {
-  if (!isHexColor(hex)) return null;
+  if (!isHexColor(hex)) {
+    return null;
+  }
+
   return [
     parseInt(hex.slice(1, 3), 16),
     parseInt(hex.slice(3, 5), 16),
@@ -53,13 +64,19 @@ export function hexToRgb(hex: string): [number, number, number] | null {
 
 function channelToLinear(value: number): number {
   const s = value / 255;
+
   return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
 }
 
 export function relativeLuminance(hex: string): number {
   const rgb = hexToRgb(hex);
-  if (!rgb) return 0;
+
+  if (!rgb) {
+    return 0;
+  }
+
   const [r, g, b] = rgb.map(channelToLinear);
+
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
@@ -68,6 +85,7 @@ export function contrastRatio(foreground: string, background: string): number {
   const l2 = relativeLuminance(background);
   const lighter = Math.max(l1, l2);
   const darker = Math.min(l1, l2);
+
   return (lighter + 0.05) / (darker + 0.05);
 }
 
@@ -77,9 +95,14 @@ export function contrastRatio(foreground: string, background: string): number {
  */
 export function isGreenColor(hex: string): boolean {
   const rgb = hexToRgb(hex);
-  if (!rgb) return false;
+
+  if (!rgb) {
+    return false;
+  }
+
   const [r, g, b] = rgb;
   const maxOther = Math.max(r, b);
+
   return g > maxOther + 12;
 }
 
@@ -97,18 +120,23 @@ export function validateColorscheme(colorscheme: ThemeColorscheme): string[] {
 
   for (const token of COLORSCHEME_TOKENS) {
     const value = colorscheme[token];
+
     if (typeof value !== "string" || !isHexColor(value)) {
       issues.push(`token ${token} is not a valid hex color`);
       continue;
     }
+
     if (isGreenColor(value)) {
       issues.push(`token ${token} uses forbidden green (${value})`);
     }
   }
 
-  if (issues.length > 0) return issues;
+  if (issues.length > 0) {
+    return issues;
+  }
 
   const ratios = colorschemeContrastRatios(colorscheme);
+
   for (const key of Object.keys(MIN_CONTRAST) as ContrastToken[]) {
     if (ratios[key] < MIN_CONTRAST[key]) {
       issues.push(
@@ -116,6 +144,7 @@ export function validateColorscheme(colorscheme: ThemeColorscheme): string[] {
       );
     }
   }
+
   return issues;
 }
 
@@ -133,19 +162,32 @@ export function normalizeColorschemeTokens(
   defaults: ThemeColorscheme,
 ): ThemeColorscheme {
   const result: ThemeColorscheme = { ...defaults };
+
   if (isRecord(candidate)) {
     for (const token of COLORSCHEME_TOKENS) {
       const raw = candidate[token];
-      if (typeof raw !== "string") continue;
+
+      if (typeof raw !== "string") {
+        continue;
+      }
+
       const normalized = normalizeHexColor(raw);
-      if (!normalized || isGreenColor(normalized)) continue;
+
+      if (!normalized || isGreenColor(normalized)) {
+        continue;
+      }
+
       result[token] = normalized;
     }
   }
 
   const ratios = colorschemeContrastRatios(result);
+
   for (const key of Object.keys(MIN_CONTRAST) as ContrastToken[]) {
-    if (ratios[key] < MIN_CONTRAST[key]) return { ...defaults };
+    if (ratios[key] < MIN_CONTRAST[key]) {
+      return { ...defaults };
+    }
   }
+
   return result;
 }

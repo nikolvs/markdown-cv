@@ -30,7 +30,12 @@ describe("PreviewPane", () => {
     );
 
     const iframe = screen.getByTestId("pdf-iframe");
-    expect(iframe).toHaveAttribute("src", "blob:resume-one#toolbar=0&navpanes=0");
+
+    expect(iframe).toHaveAttribute(
+      "src",
+      "blob:resume-one#toolbar=0&navpanes=0",
+    );
+
     expect(iframe).toHaveAttribute("title", "Resume PDF preview");
 
     expect(screen.getByTestId("pdf-edge-mask")).toHaveStyle({
@@ -38,6 +43,7 @@ describe("PreviewPane", () => {
     });
 
     const link = screen.getByTestId("open-pdf-link");
+
     expect(link).toHaveAttribute("href", "blob:resume-one");
     expect(link).toHaveAttribute("target", "_blank");
     expect(link.className).toContain("md:hidden");
@@ -61,6 +67,7 @@ describe("PreviewPane", () => {
         pageCount={1}
       />,
     );
+
     expect(screen.getByTestId("pdf-iframe")).toHaveAttribute(
       "src",
       "blob:resume-one#toolbar=0&navpanes=0",
@@ -75,11 +82,15 @@ describe("PreviewPane", () => {
         pageCount={1}
       />,
     );
+
     expect(screen.getByTestId("pdf-iframe")).toHaveAttribute(
       "src",
       "blob:resume-one#toolbar=0&navpanes=0",
     );
-    expect(screen.getByTestId("preview-error")).toHaveTextContent("render failed");
+
+    expect(screen.getByTestId("preview-error")).toHaveTextContent(
+      "render failed",
+    );
   });
 
   it("restores the scroll offset after regeneration", () => {
@@ -93,6 +104,7 @@ describe("PreviewPane", () => {
     );
 
     const scroll = screen.getByTestId("preview-scroll");
+
     scroll.scrollTop = 240;
     fireEvent.scroll(scroll);
 
@@ -106,7 +118,11 @@ describe("PreviewPane", () => {
     );
 
     const iframe = screen.getByTestId("pdf-iframe");
-    expect(iframe).toHaveAttribute("src", "blob:resume-two#toolbar=0&navpanes=0");
+
+    expect(iframe).toHaveAttribute(
+      "src",
+      "blob:resume-two#toolbar=0&navpanes=0",
+    );
 
     // Simulate scroll reset caused by the iframe reload.
     scroll.scrollTop = 0;

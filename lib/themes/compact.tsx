@@ -1,6 +1,9 @@
 import { StyleSheet } from "@react-pdf/renderer";
 import { getFontFamilyName, type FontId } from "@/lib/pdf/fonts";
-import { ResumeDocumentBody, type ResumePrimitiveStyles } from "@/lib/pdf/primitives";
+import {
+  ResumeDocumentBody,
+  type ResumePrimitiveStyles,
+} from "@/lib/pdf/primitives";
 import { ResumePageShell } from "@/lib/pdf/page-shell";
 import type { ThemeColorscheme } from "./colorschemes";
 import type { ResumeTheme, ResumeThemeRenderProps } from "./types";
@@ -14,9 +17,13 @@ const defaultColors: ThemeColorscheme = {
   link: "#1D4ED8",
 };
 
-function createStyles(font: FontId, tokens: ThemeColorscheme): ResumePrimitiveStyles {
+function createStyles(
+  font: FontId,
+  tokens: ThemeColorscheme,
+): ResumePrimitiveStyles {
   const fontFamily = getFontFamilyName(font);
   const base = { fontFamily, fontSize: 9.5, color: tokens.ink };
+
   return StyleSheet.create({
     container: {},
     name: { ...base, fontSize: 20, fontWeight: 700, marginBottom: 3 },
@@ -40,7 +47,12 @@ function createStyles(font: FontId, tokens: ThemeColorscheme): ResumePrimitiveSt
       marginBottom: 4,
     },
     subsection: { marginTop: 5 },
-    subsectionTitle: { ...base, fontSize: 9.75, fontWeight: 700, marginBottom: 1 },
+    subsectionTitle: {
+      ...base,
+      fontSize: 9.75,
+      fontWeight: 700,
+      marginBottom: 1,
+    },
     paragraph: { ...base, lineHeight: 1.3, marginBottom: 3 },
     list: { marginBottom: 2 },
     listItem: { flexDirection: "row", marginBottom: 1 },
@@ -53,8 +65,14 @@ function createStyles(font: FontId, tokens: ThemeColorscheme): ResumePrimitiveSt
   });
 }
 
-function CompactTheme({ model, tokens, font, pageSize }: ResumeThemeRenderProps) {
+function CompactTheme({
+  model,
+  tokens,
+  font,
+  pageSize,
+}: ResumeThemeRenderProps) {
   const styles = createStyles(font, tokens);
+
   return (
     <ResumePageShell
       model={model}

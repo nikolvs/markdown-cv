@@ -28,11 +28,19 @@ export function ResumePageShell({
   children,
 }: ResumePageShellProps) {
   return (
-    <Document title={model.title || "Resume"} author={model.title || undefined} creator="Markdown CV" producer="Markdown CV">
+    <Document
+      title={model.title || "Resume"}
+      author={model.title || undefined}
+      creator="Markdown CV"
+      producer="Markdown CV"
+    >
       <Page
         size={toPdfPageSize(pageSize)}
         wrap
-        style={[{ backgroundColor: paper, color: "#000000", flexDirection: "column" }, pageStyle]}
+        style={[
+          { backgroundColor: paper, color: "#000000", flexDirection: "column" },
+          pageStyle,
+        ]}
       >
         {children}
       </Page>

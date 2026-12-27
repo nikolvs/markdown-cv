@@ -39,7 +39,7 @@ export function RestoreExampleButton({
           onClick={() => setOpen(true)}
           data-testid="restore-button"
           className={cn(
-            "rounded-full border-0 bg-transparent p-0 hover:bg-[var(--icon-bg)] [&_svg]:size-4",
+            "rounded-full border-0 bg-transparent p-0 hover:bg-(--icon-bg) [&_svg]:size-4",
             className,
           )}
         >
@@ -62,8 +62,8 @@ export function RestoreExampleButton({
           <AlertDialogHeader>
             <AlertDialogTitle>Restore example?</AlertDialogTitle>
             <AlertDialogDescription>
-              This replaces your current Markdown with the example resume. Your theme settings stay
-              unchanged.
+              This replaces your current Markdown with the example resume. Your
+              theme settings stay unchanged.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -74,7 +74,11 @@ export function RestoreExampleButton({
               </Button>
             </AlertDialogCancel>
             <AlertDialogAction asChild>
-              <Button variant="destructive" onClick={onRestore} data-testid="restore-confirm">
+              <Button
+                variant="destructive"
+                onClick={onRestore}
+                data-testid="restore-confirm"
+              >
                 <RotateCcw aria-hidden="true" />
                 Restore
               </Button>

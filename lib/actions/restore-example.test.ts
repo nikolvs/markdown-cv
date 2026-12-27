@@ -33,12 +33,15 @@ const CUSTOM_COLORS: ThemeColorscheme = {
 
 function seed(storage: MemoryStorage) {
   saveContent("# Custom content", storage);
+
   saveThemeSettings(
     { themeId: "classic", colors: CUSTOM_COLORS, fontId: "tinos" },
     storage,
   );
+
   saveExportSettings({ pageSize: "Letter" }, storage);
   saveAppSettings({ appAppearance: "dark" }, storage);
+
   return {
     theme: storage.getItem(STORAGE_KEYS.themeSettings),
     export: storage.getItem(STORAGE_KEYS.exportSettings),
@@ -54,11 +57,21 @@ describe("restore example action", () => {
     expect(restoreExampleContent(storage)).toBe(EXAMPLE_RESUME);
 
     expect(loadContent(storage)).toBe(EXAMPLE_RESUME);
-    expect(JSON.parse(storage.getItem(STORAGE_KEYS.content) as string)).toEqual({
-      markdown: EXAMPLE_RESUME,
-    });
-    expect(storage.getItem(STORAGE_KEYS.themeSettings)).toBe(settingsBefore.theme);
-    expect(storage.getItem(STORAGE_KEYS.exportSettings)).toBe(settingsBefore.export);
+
+    expect(JSON.parse(storage.getItem(STORAGE_KEYS.content) as string)).toEqual(
+      {
+        markdown: EXAMPLE_RESUME,
+      },
+    );
+
+    expect(storage.getItem(STORAGE_KEYS.themeSettings)).toBe(
+      settingsBefore.theme,
+    );
+
+    expect(storage.getItem(STORAGE_KEYS.exportSettings)).toBe(
+      settingsBefore.export,
+    );
+
     expect(storage.getItem(STORAGE_KEYS.appSettings)).toBe(settingsBefore.app);
   });
 });

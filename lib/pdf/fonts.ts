@@ -67,7 +67,9 @@ export const ATS_FONT_FAMILIES: Record<FontId, FontFamilyDefinition> = {
 let registered = false;
 
 export function isFontId(value: unknown): value is FontId {
-  return typeof value === "string" && (ATS_FONT_IDS as string[]).includes(value);
+  return (
+    typeof value === "string" && (ATS_FONT_IDS as string[]).includes(value)
+  );
 }
 
 export interface RegisterFontOptions {
@@ -77,25 +79,45 @@ export interface RegisterFontOptions {
 
 /** Registers all bundled ATS-safe font families and variants with react-pdf once. */
 export function registerBundledFonts(options?: RegisterFontOptions): void {
-  if (registered) return;
+  if (registered) {
+    return;
+  }
+
   const isNode =
     typeof window === "undefined" &&
     typeof process !== "undefined" &&
     typeof process.cwd === "function";
   const basePath =
     options?.basePath ??
-    (isNode ? `${process.cwd()}/public` : (process.env.NEXT_PUBLIC_BASE_PATH ?? ""));
+    (isNode
+      ? `${process.cwd()}/public`
+      : (process.env.NEXT_PUBLIC_BASE_PATH ?? ""));
+
   for (const definition of Object.values(ATS_FONT_FAMILIES)) {
     const resolve = (src: string) => `${basePath}${src}`;
+
     Font.register({
       family: definition.familyName,
       fonts: [
-        { src: resolve(definition.files.regular), fontWeight: 400, fontStyle: "normal" },
-        { src: resolve(definition.files.bold), fontWeight: 700, fontStyle: "normal" },
-        { src: resolve(definition.files.italic), fontWeight: 400, fontStyle: "italic" },
+        {
+          src: resolve(definition.files.regular),
+          fontWeight: 400,
+          fontStyle: "normal",
+        },
+        {
+          src: resolve(definition.files.bold),
+          fontWeight: 700,
+          fontStyle: "normal",
+        },
+        {
+          src: resolve(definition.files.italic),
+          fontWeight: 400,
+          fontStyle: "italic",
+        },
       ],
     });
   }
+
   registered = true;
 }
 
