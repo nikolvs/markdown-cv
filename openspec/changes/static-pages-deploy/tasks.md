@@ -14,7 +14,7 @@
 ## 3. Deployment workflow
 
 - [x] 3.1 Add `.github/workflows/deploy.yml` with a `ci` job (`npm ci`, `npm test`, `npm run build` with `NEXT_PUBLIC_BASE_PATH=/markdown-cv`, `actions/upload-pages-artifact` on `out`) and a `deploy` job (`needs: ci`, `if: github.ref == 'refs/heads/main'`, `environment: github-pages`, `actions/deploy-pages`), triggered on `pull_request` and `push` to `main`, with `permissions` (`contents: read`, `pages: write`, `id-token: write`), Node 22 via `actions/setup-node`, and a `concurrency` group `pages` with `cancel-in-progress: false`
-- [ ] 3.2 Verify the workflow triggers as intended: on a pull request the `ci` job runs and `deploy` is skipped; on `main` both run and the run's deploy step reports the published URL
+- [x] 3.2 Verify the workflow triggers as intended: on a pull request the `ci` job runs and `deploy` is skipped; on `main` both run and the run's deploy step reports the published URL
 
 ## 4. First deployment verification
 
