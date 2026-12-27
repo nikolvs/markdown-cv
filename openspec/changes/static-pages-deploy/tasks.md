@@ -18,9 +18,9 @@
 
 ## 4. First deployment verification
 
-- [ ] 4.1 Verify `https://nkls.dev/markdown-cv/` returns 200 and renders the app, and that a `_next/` asset referenced by the page returns 200 (proves `.nojekyll` and the base path are right)
-- [ ] 4.2 Verify PDF export from `https://nkls.dev/markdown-cv/` downloads a PDF with embedded fonts, and that the PDF still satisfies the manual ATS review checklist in `docs/ats.md`
-- [ ] 4.3 Verify `https://nkls.dev/` still serves the apex user site and this deploy did not touch it
+- [x] 4.1 Verify `https://nkls.dev/markdown-cv/` returns 200 and renders the app, and that a `_next/` asset referenced by the page returns 200 (proves `.nojekyll` and the base path are right)
+- [x] 4.2 Verify PDF export from `https://nkls.dev/markdown-cv/` downloads a PDF with embedded fonts, and that the PDF still satisfies the manual ATS review checklist in `docs/ats.md`
+- [x] 4.3 Verify `https://nkls.dev/` still serves the apex user site and this deploy did not touch it
 
 ## Workflow follow-up
 
