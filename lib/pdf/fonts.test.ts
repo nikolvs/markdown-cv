@@ -47,6 +47,7 @@ describe("ATS-safe font registry", () => {
     } finally {
       if (previous === undefined) delete process.env.NEXT_PUBLIC_BASE_PATH;
       else process.env.NEXT_PUBLIC_BASE_PATH = previous;
+      Font.clear();
       resetFontRegistrationForTests();
     }
   });
