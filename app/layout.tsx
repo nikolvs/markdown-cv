@@ -13,6 +13,10 @@ export const metadata: Metadata = {
   appleWebApp: {
     title: "Markdown CV",
     capable: true,
+    statusBarStyle: "default",
+  },
+  other: {
+    "apple-mobile-web-app-capable": "yes",
   },
   icons: {
     icon: [{ url: `${basePath}/icon.svg`, type: "image/svg+xml" }],

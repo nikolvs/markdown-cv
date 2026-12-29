@@ -40,7 +40,7 @@ export function SegmentedSwitch<T extends string>({
       aria-label={ariaLabel}
       data-testid={testId}
       className={cn(
-        "relative flex h-8 items-center border border-border bg-surface p-[3px]",
+        "relative flex h-8 select-none items-center border border-border bg-surface p-[3px]",
         className,
       )}
     >
@@ -64,7 +64,7 @@ export function SegmentedSwitch<T extends string>({
             aria-pressed={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              "relative z-10 h-full min-w-0 flex-1 cursor-pointer text-xs font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none",
+              "relative z-10 h-full min-w-0 flex-1 cursor-pointer select-none text-xs font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none",
               active ? "text-foreground" : "text-muted-foreground",
             )}
           >

@@ -18,6 +18,9 @@ rounded corners, notches, or Safari's bottom toolbar.
   geometry until the new blob arrives, and reveal the frame smoothly so the PDF
   viewer's dark backdrop never flashes, including on paper-size changes.
 - Download PDFs directly on iOS Safari by using a data URL instead of a blob URL.
+- Make button, switch, and select labels non-selectable, and declare the Apple
+  standalone capability and status bar style so the top bar clears the iOS
+  standalone status bar.
 - Reuse the browser HTTP cache for immutable hashed `_next/static/chunks/*`
   assets during service worker precache and font warm-up, avoiding duplicate
   downloads on first mobile visits.

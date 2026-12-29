@@ -247,6 +247,8 @@ describe("Workspace desktop layout", () => {
     expect(appearance.textContent?.trim()).toBe("");
     expect(restore.querySelector("svg")).toBeInTheDocument();
     expect(download.querySelector("svg")).toBeInTheDocument();
+    expect(download).toHaveClass("select-none");
+    expect(letterButton).toHaveClass("select-none");
     expect(toolbar).toHaveTextContent("Theme settings");
     expect(toolbar).toHaveTextContent("Export settings");
     expect(toolbar).not.toHaveTextContent("App settings");
@@ -698,6 +700,9 @@ describe("Workspace mobile layout", () => {
     expect(
       screen.getByTestId("download-button").querySelector("svg"),
     ).toBeInTheDocument();
+
+    expect(screen.getByTestId("download-button")).toHaveClass("select-none");
+    expect(screen.getByTestId("edit-tab")).toHaveClass("select-none");
 
     // Opening Customize switches the mobile pane to Preview (so changes are visible),
     // and the sheet has no X close button — Done is in the header.

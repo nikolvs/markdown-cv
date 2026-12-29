@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DownloadButton } from "./download-button";
 
@@ -40,6 +46,10 @@ describe("DownloadButton", () => {
         pageCount={1}
       />,
     );
+
+    await act(async () => {
+      await Promise.resolve();
+    });
 
     fireEvent.click(screen.getByTestId("download-button"));
 
