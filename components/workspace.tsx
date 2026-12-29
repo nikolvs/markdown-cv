@@ -49,6 +49,7 @@ export function Workspace({
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const workspace = useWorkspaceState({ storage, autosaveDelayMs });
   const [mobileView, setMobileView] = useState<MobileView>("edit");
+  const [previewReady, setPreviewReady] = useState(false);
 
   useFontWarmup(
     isFontId(workspace.themeSettings.fontId)
@@ -80,8 +81,13 @@ export function Workspace({
     colors: workspace.themeSettings.colors,
     fontId: workspace.themeSettings.fontId,
     pageSize: workspace.exportSettings.pageSize,
+    enabled: isDesktop || previewReady || mobileView === "preview",
     debounceMs: pdfDebounceMs,
   });
+
+  if (pdf.blobUrl && !previewReady) {
+    setPreviewReady(true);
+  }
 
   const settingsProps: SettingsProps = {
     themeSettings: workspace.themeSettings,
@@ -109,6 +115,7 @@ export function Workspace({
       pageCount={pdf.pageCount}
       pageSize={workspace.exportSettings.pageSize}
       paperColor={workspace.themeSettings.colors.paper}
+      fitPageHeight={!isDesktop}
     />
   );
 
@@ -117,6 +124,13 @@ export function Workspace({
     blobUrl: pdf.blobUrl,
     blob: pdf.blob,
     pageCount: pdf.pageCount,
+    onPrepare:
+      !isDesktop && !previewReady
+        ? () => {
+            setPreviewReady(true);
+            setMobileView("preview");
+          }
+        : undefined,
   };
 
   return (
@@ -173,9 +187,16 @@ export function Workspace({
           </div>
           <MobileBottomBar
             view={mobileView}
-            onViewChange={setMobileView}
+            onViewChange={(view) => {
+              setMobileView(view);
+
+              if (view === "preview") {
+                setPreviewReady(true);
+              }
+            }}
             onOpenCustomize={() => {
               setMobileView("preview");
+              setPreviewReady(true);
               setCustomizeOpen(true);
             }}
             download={downloadProps}
@@ -288,8 +309,7 @@ function MobileTopBar({
 }) {
   return (
     <header
-      className="shrink-0 border-b border-border bg-background"
-      style={{ paddingTop: "env(safe-area-inset-top)" }}
+      className="mdcv-mobile-top-bar shrink-0 border-b border-border bg-background"
       data-testid="mobile-top-bar"
     >
       <div
@@ -336,12 +356,12 @@ function MobileBottomBar({
     blobUrl: string | null;
     blob: Blob | null;
     pageCount: number;
+    onPrepare?: () => void;
   };
 }) {
   return (
     <div
-      className="shrink-0 border-t border-border bg-surface"
-      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      className="mdcv-mobile-bottom-bar shrink-0 border-t border-border bg-surface"
       data-testid="mobile-bottom-bar"
     >
       <div

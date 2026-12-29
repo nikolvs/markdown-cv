@@ -26,6 +26,7 @@ export interface PreviewPaneProps {
   pageCount: number;
   pageSize: PageSize;
   paperColor: string;
+  fitPageHeight?: boolean;
   className?: string;
 }
 
@@ -37,6 +38,7 @@ function PreviewPaneComponent({
   pageCount,
   pageSize,
   paperColor,
+  fitPageHeight = false,
   className,
 }: PreviewPaneProps) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -44,6 +46,7 @@ function PreviewPaneComponent({
   const pendingRestoreRef = useRef<number | null>(null);
   const previousUrlRef = useRef<string | null>(null);
   const [scrollWidth, setScrollWidth] = useState(0);
+  const [heightCapWidth, setHeightCapWidth] = useState(MAX_PAGE_WIDTH);
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const [frameMetrics, setFrameMetrics] = useState(() => ({
     blobUrl,
@@ -99,6 +102,30 @@ function PreviewPaneComponent({
     return () => window.removeEventListener("resize", update);
   }, [blobUrl]);
 
+  // Capture the mobile one-page height cap when a new PDF arrives so browser
+  // toolbar height changes do not resize the visible iframe.
+  useEffect(() => {
+    if (!fitPageHeight) {
+      return;
+    }
+
+    const el = scrollRef.current;
+
+    if (!el || el.clientHeight <= 0) {
+      return;
+    }
+
+    setHeightCapWidth(
+      Math.max(
+        160,
+        Math.floor(
+          (el.clientHeight - CONTAINER_PADDING * 2) /
+            PAGE_RATIOS[frameMetrics.pageSize],
+        ),
+      ),
+    );
+  }, [blobUrl, fitPageHeight, frameMetrics.pageSize]);
+
   const handleScroll = useCallback(() => {
     if (scrollRef.current) {
       scrollTopRef.current = scrollRef.current.scrollTop;
@@ -117,13 +144,17 @@ function PreviewPaneComponent({
     }
   }, [blobUrl]);
 
-  const frameWidth =
+  const baseWidth =
     scrollWidth > 0
       ? Math.min(
           MAX_PAGE_WIDTH,
           Math.max(160, scrollWidth - CONTAINER_PADDING * 2),
         )
       : 540;
+  const frameWidth = Math.min(
+    baseWidth,
+    fitPageHeight ? heightCapWidth : MAX_PAGE_WIDTH,
+  );
   const frameHeight = Math.ceil(
     frameWidth *
       PAGE_RATIOS[frameMetrics.pageSize] *

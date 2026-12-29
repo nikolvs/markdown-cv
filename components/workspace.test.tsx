@@ -595,6 +595,37 @@ describe("Workspace desktop layout", () => {
     );
   });
 
+  it("keeps generating PDFs after resizing from desktop to mobile", async () => {
+    const media = mockResponsiveMatchMedia(true);
+
+    render(<Workspace storage={new MemoryStorage()} pdfDebounceMs={5} />);
+
+    await waitFor(() =>
+      expect(screen.getByTestId("pdf-iframe")).toBeInTheDocument(),
+    );
+
+    expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
+
+    act(() => media.setMatches(false));
+
+    await waitFor(() =>
+      expect(screen.getByTestId("mobile-layout")).toBeInTheDocument(),
+    );
+
+    const view = getEditorView();
+
+    act(() => {
+      view.dispatch({
+        changes: { from: 0, insert: "# Resize " },
+        userEvent: "input.type",
+      });
+    });
+
+    await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalledTimes(2), {
+      timeout: 2000,
+    });
+  });
+
   it("shows Not saved in the toolbar when an autosave write fails", async () => {
     mockMatchMedia(true);
     const storage = new MemoryStorage();
@@ -785,6 +816,31 @@ describe("Workspace mobile layout", () => {
     await waitFor(() =>
       expect(getEditorView().state.doc.toString()).toContain("# Mobile edit"),
     );
+  });
+
+  it("prepares the PDF from the mobile download button and switches to preview", async () => {
+    mockMatchMedia(false);
+    const storage = new MemoryStorage();
+
+    render(
+      <Workspace storage={storage} autosaveDelayMs={5} pdfDebounceMs={5} />,
+    );
+
+    const download = screen.getByTestId("download-button");
+
+    expect(download).toBeEnabled();
+    fireEvent.click(download);
+
+    expect(screen.getByTestId("preview-tab")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    await waitFor(() =>
+      expect(screen.getByTestId("pdf-iframe")).toBeInTheDocument(),
+    );
+
+    await waitFor(() => expect(download).toBeEnabled());
   });
 
   it("shows Not saved when an autosave write fails", async () => {

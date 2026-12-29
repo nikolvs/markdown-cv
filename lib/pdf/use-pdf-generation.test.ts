@@ -153,6 +153,44 @@ describe("usePdfGeneration", () => {
     expect(revokeObjectURL).not.toHaveBeenCalledWith("blob:two");
   });
 
+  it("does not generate while disabled and starts when enabled", async () => {
+    const generate = vi.fn(async () => ({
+      blob: new Blob(["pdf"], { type: "application/pdf" }),
+      pageCount: 1,
+    }));
+    const { result, rerender } = renderHook(
+      (props: { enabled: boolean }) =>
+        usePdfGeneration({
+          ...baseInput,
+          enabled: props.enabled,
+          generate,
+          createObjectURL: () => "blob:ready",
+          revokeObjectURL: vi.fn(),
+        }),
+      { initialProps: { enabled: false } },
+    );
+
+    await act(async () => {
+      vi.advanceTimersByTime(PDF_DEBOUNCE_MS * 2);
+    });
+
+    await flush();
+
+    expect(generate).not.toHaveBeenCalled();
+    expect(result.current.blobUrl).toBeNull();
+
+    rerender({ enabled: true });
+
+    await act(async () => {
+      vi.advanceTimersByTime(PDF_DEBOUNCE_MS);
+    });
+
+    await flush();
+
+    expect(generate).toHaveBeenCalledTimes(1);
+    expect(result.current.status).toBe("ready");
+  });
+
   it("recovers from generation errors without losing the previous blob and retries on the next change", async () => {
     const blob1 = new Blob(["pdf-1"], { type: "application/pdf" });
     const blob2 = new Blob(["pdf-2"], { type: "application/pdf" });
