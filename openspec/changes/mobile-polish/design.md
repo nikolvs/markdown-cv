@@ -32,20 +32,22 @@ See `proposal.md` — Why. Constraints that shape the approach:
 
 ## Decisions
 
-### Safe areas via viewport metadata and CSS insets
+### Safe areas via dynamic viewport and native safe-area layout
 
-Set `viewportFit: "cover"` in the Next viewport metadata and remove
-`min-h-screen` in favor of `h-dvh`, so the app fits Safari's dynamic viewport.
-Use `env(safe-area-inset-*)` padding on the mobile top/bottom bars, mobile
-content, and customize sheet, with `max()` so normal spacing is preserved when
-insets are zero. `max-h-[90dvh]` keeps the sheet inside the dynamic viewport.
+Remove `min-h-screen` in favor of `h-dvh`, so the app fits Safari's dynamic
+viewport and bottom browser toolbar. Do not set `viewport-fit: "cover"`:
+extending the page under the iOS standalone status bar makes iOS draw its
+glossy status bar overlay across the top bar. With the default viewport, iOS
+places the web content below the status bar and keeps the safe-area layout
+intact. `env(safe-area-inset-*)` padding remains on the mobile top/bottom bars,
+mobile content, and customize sheet for platforms that still expose insets;
+`max-h-[90dvh]` keeps the sheet inside the dynamic viewport.
 
 Also declare `apple-mobile-web-app-capable` explicitly and set
 `apple-mobile-web-app-status-bar-style` to `default`, because Next's
-`appleWebApp.capable` only emits the `mobile-web-app-capable` tag. Without the
-Apple tag, iOS standalone can show its glossy status bar overlay over the top
-bar instead of placing content below it. Button, switch, and select trigger
-labels use `select-none` so tapping or dragging controls does not select text.
+`appleWebApp.capable` only emits the `mobile-web-app-capable` tag. Button,
+switch, and select trigger labels use `select-none` so tapping or dragging
+controls does not select text.
 
 ### Hide the new PDF frame until it is ready
 
@@ -74,22 +76,20 @@ copies the page already loaded. The worker's font warm-up message fetches with
 the HTTP cache before being stored in the runtime cache. Hash changes on any
 content change keep old cached chunks from being reused.
 
-### Data URL download on iOS
+### iOS share sheet with anchor fallback
 
-Detect iOS/iPadOS and prepare the PDF blob's data URL as soon as the blob
-changes, so the download anchor click runs synchronously inside the user's tap
-and keeps iOS Safari's user activation. The anchor stays attached briefly so
-Safari reliably starts the download. If the data URL is not ready yet, the
-download falls back to the blob URL. Other platforms keep the blob URL path.
+Detect iOS/iPadOS and, when `navigator.canShare` accepts files, call
+`navigator.share` synchronously with a PDF `File` so iOS opens its share sheet
+with "Save to Files"; iOS Safari does not reliably honor anchor downloads for
+blob/data PDFs. If file sharing is unavailable or fails for a reason other than
+user cancellation, fall back to a blob-URL anchor download. Other platforms keep
+the blob URL path.
 
 ## Risks / Trade-offs
 
 - **[Fade timing on slow devices]** → the hidden delay is 100 ms after iframe
   `load`; if a very large PDF still paints late, increase the delay rather than
   removing the reveal gate.
-- **[iOS data URL memory]** → resume PDFs are small; converting on demand only
-  avoids keeping extra URLs alive, and `FileReader` errors fall back to the blob
-  URL.
 - **[Classic browsers without `dvh`]** → target browsers support dynamic
   viewport units; a fallback height can be added if older Safari support is
   required.

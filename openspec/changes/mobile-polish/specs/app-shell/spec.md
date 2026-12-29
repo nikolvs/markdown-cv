@@ -4,7 +4,7 @@
 
 ### Requirement: Mobile safe areas and dynamic toolbars
 
-On mobile viewports, the app shell SHALL extend into device safe areas and keep its chrome and content clear of notches, rounded corners, home indicators, and dynamic browser toolbars.
+On mobile viewports, the app shell SHALL respect device safe areas and keep its chrome and content clear of notches, rounded corners, home indicators, dynamic browser toolbars, and the iOS standalone glossy status bar overlay.
 
 #### Scenario: Mobile chrome respects safe areas and browser toolbars
 

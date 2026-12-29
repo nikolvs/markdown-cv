@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Download, X } from "lucide-react";
 import {
   AlertDialog,
@@ -41,39 +41,17 @@ function clickDownloadAnchor(href: string, filename: string): void {
   window.setTimeout(() => anchor.remove(), 1000);
 }
 
-export function downloadBlobUrl(
-  blobUrl: string,
-  filename: string,
-  href = blobUrl,
-): void {
-  clickDownloadAnchor(href, filename);
+export function downloadBlobUrl(blobUrl: string, filename: string): void {
+  clickDownloadAnchor(blobUrl, filename);
 }
 
-function useIosDownloadUrl(blob: Blob | null): string | null {
-  const [ready, setReady] = useState<{ blob: Blob; url: string } | null>(null);
-
-  useEffect(() => {
-    if (!blob || !isIosDevice() || typeof FileReader === "undefined") {
-      return;
-    }
-
-    let cancelled = false;
-    const reader = new FileReader();
-
-    reader.onload = () => {
-      if (!cancelled && typeof reader.result === "string") {
-        setReady({ blob, url: reader.result });
-      }
-    };
-
-    reader.readAsDataURL(blob);
-
-    return () => {
-      cancelled = true;
-    };
-  }, [blob]);
-
-  return blob && ready?.blob === blob ? ready.url : null;
+function canSharePdf(file: File): boolean {
+  return (
+    typeof navigator !== "undefined" &&
+    typeof navigator.share === "function" &&
+    typeof navigator.canShare === "function" &&
+    navigator.canShare({ files: [file] })
+  );
 }
 
 export interface DownloadButtonProps {
@@ -96,14 +74,33 @@ export function DownloadButton({
   const [warningOpen, setWarningOpen] = useState(false);
   const { filename, isFallback } = getResumePdfFilename(title);
   const disabled = !blobUrl || !blob || pageCount < 1;
-  const iosDownloadUrl = useIosDownloadUrl(blob);
 
   const performDownload = () => {
-    if (!blobUrl) {
+    if (!blobUrl || !blob) {
       return;
     }
 
-    downloadBlobUrl(blobUrl, filename, iosDownloadUrl ?? undefined);
+    if (isIosDevice()) {
+      const file = new File([blob], filename, { type: "application/pdf" });
+
+      if (canSharePdf(file)) {
+        void navigator
+          .share({ files: [file], title: filename })
+          .catch((error: unknown) => {
+            if (!(
+              error instanceof DOMException && error.name === "AbortError"
+            )) {
+              downloadBlobUrl(blobUrl, filename);
+            }
+          });
+
+        onDownload?.(filename);
+
+        return;
+      }
+    }
+
+    downloadBlobUrl(blobUrl, filename);
     onDownload?.(filename);
   };
 
