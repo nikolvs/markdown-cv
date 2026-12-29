@@ -9,6 +9,8 @@ preview and download — no server, no account, nothing leaves your machine.
 
 Live site: [nkls.dev/markdown-cv](https://nkls.dev/markdown-cv/)
 
+<br />
+
 [![PageSpeed](https://raw.githubusercontent.com/nikolvs/markdown-cv/lighthouse/lighthouse_results/desktop/pagespeed.svg)](https://htmlpreview.github.io/?https://github.com/nikolvs/markdown-cv/blob/lighthouse/lighthouse_results/desktop/nkls_dev_markdown_cv_.html)
 
 ## Screenshots
