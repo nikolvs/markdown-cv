@@ -5,12 +5,13 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
     "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "lefthook install",
-    "lint": "eslint . --max-warnings=0"
+    "lint": "eslint . --max-warnings=0",
+    "perf": "lhci collect && lhci assert",
+    "analyze": "next build --analyze"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
@@ -36,6 +37,7 @@
     "unified": "^11.0.5"
   },
   "devDependencies": {
+    "@lhci/cli": "^0.18.0",
     "@react-pdf/types": "^2.15.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",

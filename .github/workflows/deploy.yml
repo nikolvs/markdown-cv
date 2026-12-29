@@ -26,6 +26,15 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+      - name: Performance report (report-only)
+        run: npm run perf
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-report
+          path: .lighthouseci
+      - run: npm run build
         env:
           NEXT_PUBLIC_BASE_PATH: /markdown-cv
       - uses: actions/upload-pages-artifact@v3
