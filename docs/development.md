@@ -158,10 +158,10 @@ automatically. `lhci assert` prints any metric over its budget; open the
 
 The budgets in `lighthouserc.json` are `warn` level, so the command never fails
 a build and CI's perf step is `continue-on-error`. Reports are uploaded as the
-`lighthouse-report` workflow artifact. The README badge and HTML report under
-`lighthouse_results/` are
+`lighthouse-report` workflow artifact. The README badge and HTML report are
 committed by the `Lighthouse badge` workflow (`workflow_run` after a successful
-deploy, or `workflow_dispatch`) — those measure the deployed site, not `out/`.
+deploy, or `workflow_dispatch`) to the orphan `lighthouse` branch under
+`lighthouse_results/` — they measure the deployed site, not `out/`.
 
 `npm run analyze` writes Next's built-in bundle analyzer output to
 `.next/diagnostics/analyze/` (`analyze.html` is the interactive view) for

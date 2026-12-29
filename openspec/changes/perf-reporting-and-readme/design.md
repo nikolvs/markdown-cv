@@ -56,7 +56,8 @@ out-of-budget metrics in the log.
 
 **Badge from `MyActionWay/lighthouse-badger-action`, triggered after deploy.**
 It runs Lighthouse against the live URL and commits the badge SVGs and HTML
-reports into the repository (`lighthouse_results/`), which the README
+reports into the orphan `lighthouse` branch (`lighthouse_results/`), keeping
+generated files off `main` and out of Prettier's way. The README
 references via `raw.githubusercontent.com` (stable path, no content hash, so
 the image updates in place). Alternatives: shields.io endpoint badge fed by a
 committed JSON — rejected: the user wants the PageSpeed gauge badge and it
