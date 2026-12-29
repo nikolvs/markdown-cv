@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Download, X } from "lucide-react";
 import {
   AlertDialog,
@@ -44,26 +44,36 @@ function clickDownloadAnchor(href: string, filename: string): void {
 export function downloadBlobUrl(
   blobUrl: string,
   filename: string,
-  blob?: Blob | null,
+  href = blobUrl,
 ): void {
-  // iOS Safari opens blob PDFs in the PDF viewer instead of downloading them.
-  if (isIosDevice() && blob && typeof FileReader !== "undefined") {
+  clickDownloadAnchor(href, filename);
+}
+
+function useIosDownloadUrl(blob: Blob | null): string | null {
+  const [ready, setReady] = useState<{ blob: Blob; url: string } | null>(null);
+
+  useEffect(() => {
+    if (!blob || !isIosDevice() || typeof FileReader === "undefined") {
+      return;
+    }
+
+    let cancelled = false;
     const reader = new FileReader();
 
     reader.onload = () => {
-      clickDownloadAnchor(
-        typeof reader.result === "string" ? reader.result : blobUrl,
-        filename,
-      );
+      if (!cancelled && typeof reader.result === "string") {
+        setReady({ blob, url: reader.result });
+      }
     };
 
-    reader.onerror = () => clickDownloadAnchor(blobUrl, filename);
     reader.readAsDataURL(blob);
 
-    return;
-  }
+    return () => {
+      cancelled = true;
+    };
+  }, [blob]);
 
-  clickDownloadAnchor(blobUrl, filename);
+  return blob && ready?.blob === blob ? ready.url : null;
 }
 
 export interface DownloadButtonProps {
@@ -86,13 +96,14 @@ export function DownloadButton({
   const [warningOpen, setWarningOpen] = useState(false);
   const { filename, isFallback } = getResumePdfFilename(title);
   const disabled = !blobUrl || !blob || pageCount < 1;
+  const iosDownloadUrl = useIosDownloadUrl(blob);
 
   const performDownload = () => {
     if (!blobUrl) {
       return;
     }
 
-    downloadBlobUrl(blobUrl, filename, blob);
+    downloadBlobUrl(blobUrl, filename, iosDownloadUrl ?? undefined);
     onDownload?.(filename);
   };
 

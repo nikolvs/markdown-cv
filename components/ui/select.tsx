@@ -49,7 +49,7 @@ export function Select({
         id={id}
         aria-label={ariaLabel}
         className={cn(
-          "inline-flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-none border border-border bg-raised px-2.5 text-xs text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50",
+          "inline-flex h-8 w-full cursor-pointer select-none items-center justify-between gap-2 rounded-none border border-border bg-raised px-2.5 text-xs text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50",
           className,
         )}
       >

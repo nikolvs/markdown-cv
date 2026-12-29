@@ -23,3 +23,9 @@
 
 - [x] 5.1 Add unit tests for preview loader, geometry deferral, frame reveal, iOS download behavior, and immutable precache matching
 - [x] 5.2 Run lint, format check, tests, and root/base-path builds
+
+## 6. iOS standalone and control polish
+
+- [x] 6.1 Prepare the iOS download data URL before the tap so the download click stays synchronous with user activation
+- [x] 6.2 Declare `apple-mobile-web-app-capable` and default status bar style so the standalone top bar clears the status bar
+- [x] 6.3 Disable text selection on button, switch, and select trigger labels with tests

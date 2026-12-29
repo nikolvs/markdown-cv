@@ -40,6 +40,13 @@ Use `env(safe-area-inset-*)` padding on the mobile top/bottom bars, mobile
 content, and customize sheet, with `max()` so normal spacing is preserved when
 insets are zero. `max-h-[90dvh]` keeps the sheet inside the dynamic viewport.
 
+Also declare `apple-mobile-web-app-capable` explicitly and set
+`apple-mobile-web-app-status-bar-style` to `default`, because Next's
+`appleWebApp.capable` only emits the `mobile-web-app-capable` tag. Without the
+Apple tag, iOS standalone can show its glossy status bar overlay over the top
+bar instead of placing content below it. Button, switch, and select trigger
+labels use `select-none` so tapping or dragging controls does not select text.
+
 ### Hide the new PDF frame until it is ready
 
 Track the currently loaded blob URL in `PreviewPane`. When the blob URL changes,
@@ -69,9 +76,11 @@ content change keep old cached chunks from being reused.
 
 ### Data URL download on iOS
 
-Detect iOS/iPadOS and read the PDF blob as a data URL before clicking a
-download anchor with the derived filename. The anchor stays attached briefly so
-Safari reliably starts the download. Other platforms keep the blob URL path.
+Detect iOS/iPadOS and prepare the PDF blob's data URL as soon as the blob
+changes, so the download anchor click runs synchronously inside the user's tap
+and keeps iOS Safari's user activation. The anchor stays attached briefly so
+Safari reliably starts the download. If the data URL is not ready yet, the
+download falls back to the blob URL. Other platforms keep the blob URL path.
 
 ## Risks / Trade-offs
 
