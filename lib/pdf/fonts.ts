@@ -1,3 +1,5 @@
+import { getBasePath } from "@/lib/pwa/base-path";
+
 export type FontId = "arimo" | "carlito" | "tinos" | "gelasio";
 
 export interface FontVariantSources {
@@ -70,4 +72,14 @@ export function isFontId(value: unknown): value is FontId {
 
 export function getFontFamilyName(fontId: FontId): string {
   return ATS_FONT_FAMILIES[fontId].familyName;
+}
+
+/** Resolves every file for a font family in `FONT_VARIANTS` order. */
+export function getFontFileUrls(
+  fontId: FontId,
+  basePath = getBasePath(),
+): string[] {
+  const { files } = ATS_FONT_FAMILIES[fontId];
+
+  return FONT_VARIANTS.map((variant) => `${basePath}${files[variant]}`);
 }

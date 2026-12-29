@@ -1,5 +1,11 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { updateThemeColors } from "@/lib/state/theme-settings";
 import type { ThemeSettings } from "@/lib/state/types";
 import { THEMES, getDefaultColors } from "@/lib/themes/registry";
@@ -156,5 +162,133 @@ describe("PaperSizeSwitch", () => {
     fireEvent.click(screen.getByRole("button", { name: "A4" }));
     expect(onPageSizeChange).toHaveBeenLastCalledWith("A4");
     expect(group).toBeInTheDocument();
+  });
+});
+
+describe("ThemeSettingsControls offline font availability", () => {
+  const originalOnLine = Object.getOwnPropertyDescriptor(
+    window.navigator,
+    "onLine",
+  );
+  const originalCaches = Object.getOwnPropertyDescriptor(globalThis, "caches");
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+
+    if (originalOnLine) {
+      Object.defineProperty(navigator, "onLine", originalOnLine);
+    }
+
+    if (originalCaches) {
+      Object.defineProperty(globalThis, "caches", originalCaches);
+    }
+  });
+
+  function stubOfflineCaches(cachedUrls: string[]) {
+    const cached = new Set(cachedUrls);
+
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      value: false,
+    });
+
+    vi.stubGlobal("caches", {
+      match: vi.fn(async (url: string) =>
+        cached.has(url) ? new Response("cached") : undefined,
+      ),
+    });
+  }
+
+  function renderControls(layout: "desktop" | "sheet") {
+    const classic = THEMES.find((theme) => theme.id === "classic")!;
+    const settings: ThemeSettings = {
+      themeId: classic.id,
+      colors: getDefaultColors(classic),
+      fontId: "arimo",
+    };
+    const onFontChange = vi.fn();
+
+    render(
+      <ThemeSettingsControls
+        settings={settings}
+        onThemeChange={() => {}}
+        onColorsChange={() => null}
+        onFontChange={onFontChange}
+        layout={layout}
+      />,
+    );
+
+    return { onFontChange };
+  }
+
+  async function openFontSelect() {
+    const trigger = screen.getByRole("combobox", { name: "Font" });
+
+    fireEvent.pointerDown(trigger);
+    fireEvent.click(trigger);
+
+    return screen.findByRole("listbox");
+  }
+
+  for (const layout of ["desktop", "sheet"] as const) {
+    it(`disables uncached fonts offline and blocks selection (${layout})`, async () => {
+      stubOfflineCaches([
+        "/fonts/Arimo-Regular.ttf",
+        "/fonts/Arimo-Bold.ttf",
+        "/fonts/Arimo-Italic.ttf",
+        "/fonts/Carlito-Regular.ttf",
+        "/fonts/Carlito-Bold.ttf",
+        "/fonts/Carlito-Italic.ttf",
+      ]);
+
+      const { onFontChange } = renderControls(layout);
+
+      await act(async () => {});
+      await openFontSelect();
+
+      const tinos = await screen.findByRole("option", { name: /Tinos/ });
+      const carlito = screen.getByRole("option", { name: /Carlito/ });
+
+      expect(tinos).toHaveAttribute("data-disabled");
+      expect(tinos).toHaveTextContent("Available online");
+      expect(carlito).not.toHaveAttribute("data-disabled");
+      expect(document.body.innerHTML).not.toMatch(/green/i);
+
+      fireEvent.click(tinos);
+      expect(onFontChange).not.toHaveBeenCalled();
+
+      fireEvent.click(carlito);
+      expect(onFontChange).toHaveBeenCalledWith("carlito");
+    });
+  }
+
+  it("re-enables fonts when back online and selects them", async () => {
+    stubOfflineCaches([]);
+    const { onFontChange } = renderControls("desktop");
+
+    await act(async () => {});
+    await openFontSelect();
+
+    const carlito = await screen.findByRole("option", { name: /Carlito/ });
+
+    expect(carlito).toHaveAttribute("data-disabled");
+
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      value: true,
+    });
+
+    await act(async () => {
+      window.dispatchEvent(new Event("online"));
+    });
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole("option", { name: /Carlito/ }),
+      ).not.toHaveAttribute("data-disabled"),
+    );
+
+    fireEvent.click(screen.getByRole("option", { name: /Carlito/ }));
+    expect(onFontChange).toHaveBeenCalledWith("carlito");
   });
 });

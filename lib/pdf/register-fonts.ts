@@ -1,10 +1,24 @@
 import { Font } from "@react-pdf/renderer";
-import { ATS_FONT_FAMILIES } from "./fonts";
+import {
+  ATS_FONT_FAMILIES,
+  FONT_VARIANTS,
+  getFontFileUrls,
+  type FontVariantSources,
+} from "./fonts";
 
 interface RegisterFontOptions {
   /** Prepend a base path or URL to the web font paths (useful for Node rendering). */
   basePath?: string;
 }
+
+const VARIANT_STYLES: Record<
+  keyof FontVariantSources,
+  { fontWeight: number; fontStyle: "normal" | "italic" }
+> = {
+  regular: { fontWeight: 400, fontStyle: "normal" },
+  bold: { fontWeight: 700, fontStyle: "normal" },
+  italic: { fontWeight: 400, fontStyle: "italic" },
+};
 
 let registered = false;
 
@@ -25,27 +39,14 @@ export function registerBundledFonts(options?: RegisterFontOptions): void {
       : (process.env.NEXT_PUBLIC_BASE_PATH ?? ""));
 
   for (const definition of Object.values(ATS_FONT_FAMILIES)) {
-    const resolve = (src: string) => `${basePath}${src}`;
+    const urls = getFontFileUrls(definition.id, basePath);
 
     Font.register({
       family: definition.familyName,
-      fonts: [
-        {
-          src: resolve(definition.files.regular),
-          fontWeight: 400,
-          fontStyle: "normal",
-        },
-        {
-          src: resolve(definition.files.bold),
-          fontWeight: 700,
-          fontStyle: "normal",
-        },
-        {
-          src: resolve(definition.files.italic),
-          fontWeight: 400,
-          fontStyle: "italic",
-        },
-      ],
+      fonts: FONT_VARIANTS.map((variant, index) => ({
+        src: urls[index],
+        ...VARIANT_STYLES[variant],
+      })),
     });
   }
 

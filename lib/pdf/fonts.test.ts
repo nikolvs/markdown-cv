@@ -6,6 +6,7 @@ import {
   ATS_FONT_FAMILIES,
   ATS_FONT_IDS,
   FONT_VARIANTS,
+  getFontFileUrls,
   isFontId,
 } from "./fonts";
 import {
@@ -88,6 +89,34 @@ describe("ATS-safe font registry", () => {
     expect(registered).toEqual(
       expect.arrayContaining(["Arimo", "Carlito", "Tinos", "Gelasio"]),
     );
+  });
+
+  it("lists base-path-aware font file urls for a family", () => {
+    const previous = process.env.NEXT_PUBLIC_BASE_PATH;
+
+    delete process.env.NEXT_PUBLIC_BASE_PATH;
+
+    try {
+      expect(getFontFileUrls("arimo")).toEqual([
+        "/fonts/Arimo-Regular.ttf",
+        "/fonts/Arimo-Bold.ttf",
+        "/fonts/Arimo-Italic.ttf",
+      ]);
+
+      process.env.NEXT_PUBLIC_BASE_PATH = "/markdown-cv";
+
+      expect(getFontFileUrls("gelasio")).toEqual([
+        "/markdown-cv/fonts/Gelasio-Regular.ttf",
+        "/markdown-cv/fonts/Gelasio-Bold.ttf",
+        "/markdown-cv/fonts/Gelasio-Italic.ttf",
+      ]);
+    } finally {
+      if (previous === undefined) {
+        delete process.env.NEXT_PUBLIC_BASE_PATH;
+      } else {
+        process.env.NEXT_PUBLIC_BASE_PATH = previous;
+      }
+    }
   });
 
   it("validates font ids", () => {
