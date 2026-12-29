@@ -5,6 +5,7 @@ import { PreviewPane, type PreviewPaneProps } from "./preview-pane";
 const baseProps: PreviewPaneProps = {
   blobUrl: null,
   status: "pending",
+  isGenerating: false,
   error: null,
   pageCount: 0,
   pageSize: "A4",
@@ -91,6 +92,110 @@ describe("PreviewPane", () => {
     expect(screen.getByTestId("preview-error")).toHaveTextContent(
       "render failed",
     );
+  });
+
+  it("hides a newly generated frame until it loads, then reveals it", () => {
+    const { rerender } = render(
+      <PreviewPane
+        {...baseProps}
+        status="ready"
+        blobUrl="blob:resume-one"
+        pageCount={1}
+      />,
+    );
+
+    const iframe = screen.getByTestId("pdf-iframe");
+
+    expect(iframe).toHaveClass("opacity-0");
+
+    fireEvent.load(iframe);
+    expect(iframe).toHaveClass("opacity-100");
+    expect(iframe).toHaveClass("mdcv-preview-frame-ready");
+
+    rerender(
+      <PreviewPane
+        {...baseProps}
+        status="ready"
+        blobUrl="blob:resume-two"
+        pageCount={1}
+      />,
+    );
+
+    expect(iframe).toHaveClass("opacity-0");
+
+    fireEvent.load(iframe);
+    expect(iframe).toHaveClass("opacity-100");
+  });
+
+  it("keeps the previous page size until the new blob arrives", () => {
+    const { rerender } = render(
+      <PreviewPane
+        {...baseProps}
+        status="ready"
+        blobUrl="blob:resume-one"
+        pageSize="A4"
+        pageCount={1}
+      />,
+    );
+
+    const heightA4 = screen.getByTestId("pdf-page-frame").style.height;
+
+    rerender(
+      <PreviewPane
+        {...baseProps}
+        status="ready"
+        blobUrl="blob:resume-one"
+        pageSize="Letter"
+        pageCount={1}
+      />,
+    );
+
+    expect(screen.getByTestId("pdf-page-frame").style.height).toBe(heightA4);
+
+    rerender(
+      <PreviewPane
+        {...baseProps}
+        status="ready"
+        blobUrl="blob:resume-two"
+        pageSize="Letter"
+        pageCount={1}
+      />,
+    );
+
+    expect(screen.getByTestId("pdf-page-frame").style.height).not.toBe(
+      heightA4,
+    );
+  });
+
+  it("shows a thin loader while regenerating and hides it when ready", () => {
+    const { rerender } = render(
+      <PreviewPane
+        {...baseProps}
+        status="ready"
+        blobUrl="blob:resume-one"
+        pageCount={1}
+        isGenerating
+      />,
+    );
+
+    const loader = screen.getByTestId("preview-loader");
+
+    expect(loader).toHaveAttribute("role", "progressbar");
+    expect(loader).toHaveAttribute("aria-label", "Regenerating preview");
+    expect(loader).toHaveClass("bg-primary/20");
+    expect(loader.innerHTML).not.toMatch(/green/i);
+
+    rerender(
+      <PreviewPane
+        {...baseProps}
+        status="ready"
+        blobUrl="blob:resume-two"
+        pageCount={1}
+        isGenerating={false}
+      />,
+    );
+
+    expect(screen.queryByTestId("preview-loader")).not.toBeInTheDocument();
   });
 
   it("restores the scroll offset after regeneration", () => {

@@ -16,16 +16,54 @@ import { Button } from "@/components/ui/button";
 import { DEFAULT_PDF_FILENAME, getResumePdfFilename } from "@/lib/pdf/filename";
 import { cn } from "@/lib/utils";
 
-export function downloadBlobUrl(blobUrl: string, filename: string): void {
+function isIosDevice(): boolean {
+  if (typeof navigator === "undefined") {
+    return false;
+  }
+
+  return (
+    /iP(ad|hone|od)/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
+}
+
+function clickDownloadAnchor(href: string, filename: string): void {
   const anchor = document.createElement("a");
 
-  anchor.href = blobUrl;
+  anchor.href = href;
   anchor.download = filename;
   anchor.rel = "noopener";
-  anchor.style.display = "none";
+  anchor.style.position = "fixed";
+  anchor.style.left = "-9999px";
   document.body.appendChild(anchor);
   anchor.click();
-  anchor.remove();
+  // Keep the anchor attached briefly so Safari starts the download reliably.
+  window.setTimeout(() => anchor.remove(), 1000);
+}
+
+export function downloadBlobUrl(
+  blobUrl: string,
+  filename: string,
+  blob?: Blob | null,
+): void {
+  // iOS Safari opens blob PDFs in the PDF viewer instead of downloading them.
+  if (isIosDevice() && blob && typeof FileReader !== "undefined") {
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      clickDownloadAnchor(
+        typeof reader.result === "string" ? reader.result : blobUrl,
+        filename,
+      );
+    };
+
+    reader.onerror = () => clickDownloadAnchor(blobUrl, filename);
+    reader.readAsDataURL(blob);
+
+    return;
+  }
+
+  clickDownloadAnchor(blobUrl, filename);
 }
 
 export interface DownloadButtonProps {
@@ -54,7 +92,7 @@ export function DownloadButton({
       return;
     }
 
-    downloadBlobUrl(blobUrl, filename);
+    downloadBlobUrl(blobUrl, filename, blob);
     onDownload?.(filename);
   };
 

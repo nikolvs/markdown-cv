@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterEntryShell } from "./serwist.config.js";
+import config, { filterEntryShell } from "./serwist.config.js";
 
 describe("filterEntryShell", () => {
   const html = [
@@ -31,6 +31,28 @@ describe("filterEntryShell", () => {
       "/markdown-cv/_next/static/chunks/entry.js",
       "/markdown-cv/_next/static/chunks/site.css",
     ]);
+  });
+
+  it("marks hashed chunks as immutable so precache reuses the HTTP cache", () => {
+    expect(
+      config.dontCacheBustURLsMatching.test(
+        "/markdown-cv/_next/static/chunks/abc-123.js",
+      ),
+    ).toBe(true);
+
+    expect(
+      config.dontCacheBustURLsMatching.test("/_next/static/chunks/site.css"),
+    ).toBe(true);
+
+    expect(
+      config.dontCacheBustURLsMatching.test("_next/static/chunks/root.js"),
+    ).toBe(true);
+
+    expect(config.dontCacheBustURLsMatching.test("/index.html")).toBe(false);
+
+    expect(
+      config.dontCacheBustURLsMatching.test("/_next/static/chunks/abc.js.map"),
+    ).toBe(false);
   });
 
   it("works without a base path", () => {

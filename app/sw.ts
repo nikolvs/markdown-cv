@@ -56,7 +56,7 @@ sw.addEventListener("message", (event) => {
     cacheUrls(
       data.urls,
       () => sw.caches.open(cacheNames.runtime),
-      (url) => fetch(url),
+      (url) => fetch(url, { cache: "force-cache" }),
     ),
   );
 });

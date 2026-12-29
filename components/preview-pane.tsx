@@ -21,6 +21,7 @@ const VIEWER_BOTTOM_CROP = 6;
 export interface PreviewPaneProps {
   blobUrl: string | null;
   status: PdfGenerationStatus;
+  isGenerating: boolean;
   error: string | null;
   pageCount: number;
   pageSize: PageSize;
@@ -31,6 +32,7 @@ export interface PreviewPaneProps {
 function PreviewPaneComponent({
   blobUrl,
   status,
+  isGenerating,
   error,
   pageCount,
   pageSize,
@@ -42,6 +44,18 @@ function PreviewPaneComponent({
   const pendingRestoreRef = useRef<number | null>(null);
   const previousUrlRef = useRef<string | null>(null);
   const [scrollWidth, setScrollWidth] = useState(0);
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
+  const [frameMetrics, setFrameMetrics] = useState(() => ({
+    blobUrl,
+    pageSize,
+    pageCount,
+  }));
+
+  // Keep the previous frame size until the new blob arrives so changing page
+  // size does not repaint the visible PDF viewer at the wrong dimensions.
+  if (frameMetrics.blobUrl !== blobUrl) {
+    setFrameMetrics({ blobUrl, pageSize, pageCount });
+  }
 
   // Capture prior scroll offset when the blob URL changes so it can be
   // restored after the new PDF frame loads.
@@ -92,6 +106,8 @@ function PreviewPaneComponent({
   }, []);
 
   const handleFrameLoad = useCallback(() => {
+    setLoadedUrl(blobUrl);
+
     const target = pendingRestoreRef.current;
 
     if (target !== null && scrollRef.current) {
@@ -99,7 +115,7 @@ function PreviewPaneComponent({
       scrollTopRef.current = scrollRef.current.scrollTop;
       pendingRestoreRef.current = null;
     }
-  }, []);
+  }, [blobUrl]);
 
   const frameWidth =
     scrollWidth > 0
@@ -109,10 +125,13 @@ function PreviewPaneComponent({
         )
       : 540;
   const frameHeight = Math.ceil(
-    frameWidth * PAGE_RATIOS[pageSize] * Math.max(1, pageCount),
+    frameWidth *
+      PAGE_RATIOS[frameMetrics.pageSize] *
+      Math.max(1, frameMetrics.pageCount),
   );
 
   const frameSrc = blobUrl ? `${blobUrl}#toolbar=0&navpanes=0` : undefined;
+  const frameLoaded = blobUrl !== null && loadedUrl === blobUrl;
 
   return (
     <div
@@ -122,6 +141,17 @@ function PreviewPaneComponent({
       )}
       data-testid="preview-pane"
     >
+      {isGenerating ? (
+        <div
+          role="progressbar"
+          aria-label="Regenerating preview"
+          data-testid="preview-loader"
+          className="pointer-events-none absolute inset-x-0 top-0 z-30 h-0.5 overflow-hidden bg-primary/20"
+        >
+          <div className="mdcv-preview-loader-bar h-full w-1/3 bg-primary motion-reduce:w-full motion-reduce:opacity-60" />
+        </div>
+      ) : null}
+
       {error ? (
         <div
           role="alert"
@@ -166,6 +196,7 @@ function PreviewPaneComponent({
                 width: `${frameWidth}px`,
                 maxWidth: "100%",
                 height: `${Math.max(1, frameHeight - VIEWER_BOTTOM_CROP)}px`,
+                backgroundColor: paperColor,
                 boxShadow: "0 4px 18px rgba(0, 0, 0, 0.18)",
               }}
             >
@@ -181,7 +212,12 @@ function PreviewPaneComponent({
                   width: `${frameWidth + VIEWER_EDGE_CROP * 2}px`,
                   height: `${frameHeight + VIEWER_EDGE_CROP * 2}px`,
                 }}
-                className="block border-0"
+                className={cn(
+                  "block border-0",
+                  frameLoaded
+                    ? "mdcv-preview-frame-ready opacity-100"
+                    : "opacity-0",
+                )}
               />
               <div
                 aria-hidden="true"

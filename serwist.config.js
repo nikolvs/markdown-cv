@@ -46,6 +46,8 @@ const config = {
   globDirectory: "out",
   globPatterns: ["**/*.{html,js,css,webmanifest,png,svg}"],
   globIgnores: ["**/sw.js"],
+  dontCacheBustURLsMatching:
+    /(?:^|\/)_next\/static\/chunks\/[^/]+\.(?:js|css)$/,
   modifyURLPrefix: basePath ? { "": `${basePath}/` } : undefined,
   manifestTransforms: [entryShellTransform],
 };
