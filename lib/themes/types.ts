@@ -11,13 +11,15 @@ export interface ResumeThemeRenderProps {
   pageSize: PageSize;
 }
 
-export interface ResumeTheme {
+export interface ResumeThemeMetadata {
   id: string;
   name: string;
   description: string;
   /** Per-theme defaults for the six editable colorscheme tokens. */
   defaultColors: ThemeColorscheme;
-  fonts: FontId[];
   defaultFontId: FontId;
+}
+
+export interface ResumeTheme extends ResumeThemeMetadata {
   component: FC<ResumeThemeRenderProps>;
 }

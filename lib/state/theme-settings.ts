@@ -1,4 +1,4 @@
-import type { FontId } from "@/lib/pdf/fonts";
+import { isFontId, type FontId } from "@/lib/pdf/fonts";
 import {
   COLORSCHEME_TOKENS,
   isGreenColor,
@@ -12,7 +12,6 @@ import {
   getDefaultColors,
   getDefaultFontId,
   getThemeById,
-  isFontInTheme,
   isThemeId,
 } from "@/lib/themes/registry";
 import {
@@ -65,7 +64,7 @@ export function normalizeThemeSettings(value: unknown): ThemeSettings {
     value.colors,
     getDefaultColors(theme),
   );
-  const fontId: FontId = isFontInTheme(theme, value.fontId)
+  const fontId: FontId = isFontId(value.fontId)
     ? value.fontId
     : getDefaultFontId(theme);
 
@@ -173,7 +172,7 @@ export function changeFont(
   const current = normalizeThemeSettings(settings);
   const theme = getThemeById(current.themeId);
 
-  if (!theme || !isFontInTheme(theme, nextFontId)) {
+  if (!theme || !isFontId(nextFontId)) {
     return current;
   }
 
@@ -188,7 +187,7 @@ export function resolveActiveTheme(settings: ThemeSettings) {
     throw new Error("No default theme registered");
   }
 
-  const fontId: FontId = isFontInTheme(theme, normalized.fontId)
+  const fontId: FontId = isFontId(normalized.fontId)
     ? normalized.fontId
     : getDefaultFontId(theme);
 

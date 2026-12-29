@@ -1,13 +1,17 @@
 import { isFontId, type FontId } from "@/lib/pdf/fonts";
-import { classicTheme } from "./classic";
-import { compactTheme } from "./compact";
-import { modernTheme } from "./modern";
+import { classicThemeMeta } from "./classic-meta";
+import { compactThemeMeta } from "./compact-meta";
+import { modernThemeMeta } from "./modern-meta";
 import type { ThemeColorscheme } from "./colorschemes";
-import type { ResumeTheme } from "./types";
+import type { ResumeThemeMetadata } from "./types";
 
-export const THEMES: ResumeTheme[] = [classicTheme, modernTheme, compactTheme];
+export const THEMES: ResumeThemeMetadata[] = [
+  classicThemeMeta,
+  modernThemeMeta,
+  compactThemeMeta,
+];
 
-export function getThemeById(themeId: string): ResumeTheme | undefined {
+export function getThemeById(themeId: string): ResumeThemeMetadata | undefined {
   return THEMES.find((theme) => theme.id === themeId);
 }
 
@@ -17,19 +21,12 @@ export function isThemeId(value: unknown): value is string {
   );
 }
 
-export function getDefaultColors(theme: ResumeTheme): ThemeColorscheme {
+export function getDefaultColors(theme: ResumeThemeMetadata): ThemeColorscheme {
   return { ...theme.defaultColors };
 }
 
-export function isFontInTheme(
-  theme: ResumeTheme,
-  fontId: unknown,
-): fontId is FontId {
-  return isFontId(fontId) && theme.fonts.includes(fontId);
-}
-
-export function getDefaultFontId(theme: ResumeTheme): FontId {
-  if (!isFontInTheme(theme, theme.defaultFontId)) {
+export function getDefaultFontId(theme: ResumeThemeMetadata): FontId {
+  if (!isFontId(theme.defaultFontId)) {
     throw new Error(`Theme ${theme.id} has an invalid default font`);
   }
 

@@ -8,7 +8,7 @@ import {
 } from "@react-pdf/renderer";
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import { parseResumeMarkdown } from "@/lib/resume/parse";
-import { registerBundledFonts } from "./fonts";
+import { registerBundledFonts } from "./register-fonts";
 import { ResumeDocumentBody, type ResumePrimitiveStyles } from "./primitives";
 
 const base = { fontFamily: "Arimo", fontSize: 10, color: "#000000" };

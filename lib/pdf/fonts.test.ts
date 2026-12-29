@@ -7,9 +7,11 @@ import {
   ATS_FONT_IDS,
   FONT_VARIANTS,
   isFontId,
+} from "./fonts";
+import {
   registerBundledFonts,
   resetFontRegistrationForTests,
-} from "./fonts";
+} from "./register-fonts";
 
 describe("ATS-safe font registry", () => {
   it("defines Arimo, Carlito, Tinos, and Gelasio with regular/bold/italic variants", () => {

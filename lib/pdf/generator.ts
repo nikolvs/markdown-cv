@@ -7,7 +7,8 @@ import {
 } from "@/lib/state/theme-settings";
 import type { PageSize } from "@/lib/state/types";
 import type { ThemeColorscheme } from "@/lib/themes/colorschemes";
-import { registerBundledFonts } from "./fonts";
+import { THEME_COMPONENTS } from "@/lib/themes/components";
+import { registerBundledFonts } from "./register-fonts";
 
 export interface ResumePdfInput {
   markdown: string;
@@ -32,7 +33,7 @@ export function buildResumeDocumentElement(input: ResumePdfInput) {
   });
   const { theme, colors, fontId } = resolveActiveTheme(settings);
 
-  return createElement(theme.component, {
+  return createElement(THEME_COMPONENTS[theme.id], {
     model,
     tokens: colors,
     font: fontId,

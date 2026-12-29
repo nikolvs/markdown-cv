@@ -6,16 +6,8 @@ import {
 } from "@/lib/pdf/primitives";
 import { ResumePageShell } from "@/lib/pdf/page-shell";
 import type { ThemeColorscheme } from "./colorschemes";
+import { modernThemeMeta } from "./modern-meta";
 import type { ResumeTheme, ResumeThemeRenderProps } from "./types";
-
-const defaultColors: ThemeColorscheme = {
-  paper: "#FFFFFF",
-  ink: "#0B1220",
-  muted: "#4B5563",
-  accent: "#1D4ED8",
-  rule: "#BFDBFE",
-  link: "#1D4ED8",
-};
 
 function createStyles(
   font: FontId,
@@ -83,11 +75,6 @@ function ModernTheme({
 }
 
 export const modernTheme: ResumeTheme = {
-  id: "modern",
-  name: "Modern",
-  description: "Clean sans typography with accent section headings.",
-  defaultColors,
-  fonts: ["arimo", "carlito", "tinos", "gelasio"],
-  defaultFontId: "carlito",
+  ...modernThemeMeta,
   component: ModernTheme,
 };
