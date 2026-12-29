@@ -9,15 +9,16 @@ rounded corners, notches, or Safari's bottom toolbar.
 
 ## What Changes
 
-- Make the mobile viewport extend into device safe areas and keep the top bar,
-  bottom bar, main content, and customize sheet clear of notches, rounded
-  corners, home indicators, and dynamic browser toolbars.
+- Respect device safe areas and dynamic browser toolbars so the top bar, bottom
+  bar, main content, and customize sheet stay clear of notches, rounded corners,
+  home indicators, and the iOS standalone glossy status bar overlay.
 - Add a thin indeterminate loader at the top of the preview pane while the PDF
   is regenerating.
 - Hide a newly generated PDF iframe until it has loaded, keep the previous page
   geometry until the new blob arrives, and reveal the frame smoothly so the PDF
   viewer's dark backdrop never flashes, including on paper-size changes.
-- Download PDFs directly on iOS Safari by using a data URL instead of a blob URL.
+- Download PDFs on iOS Safari through the system share sheet (Save to Files)
+  when Web Share files are available, with a blob-URL anchor fallback.
 - Make button, switch, and select labels non-selectable, and declare the Apple
   standalone capability and status bar style so the top bar clears the iOS
   standalone status bar.

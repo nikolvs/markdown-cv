@@ -36,10 +36,10 @@ When a new PDF replaces the old one, the preview pane MUST NOT show the PDF view
 
 ### Requirement: Direct mobile PDF download
 
-On mobile platforms where a blob PDF would open in a viewer instead of downloading, including iOS Safari, the download action MUST save the PDF directly with the derived filename rather than navigating to the document viewer.
+On mobile platforms where a blob PDF would open in a viewer instead of downloading, including iOS Safari, the download action MUST offer the platform's file-save flow — the system share sheet with a PDF file named with the derived filename — instead of navigating to the document viewer.
 
-#### Scenario: Direct download on iOS Safari
+#### Scenario: Saving on iOS Safari
 
 - **GIVEN** the app is running on iOS Safari or an iOS home-screen web app with a generated PDF
 - **WHEN** the user activates download
-- **THEN** the browser saves the PDF with the derived filename instead of navigating to the PDF viewer
+- **THEN** iOS presents the file share/save sheet for a PDF named with the derived filename instead of navigating to the PDF viewer
