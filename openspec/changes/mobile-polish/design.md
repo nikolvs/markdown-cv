@@ -20,7 +20,7 @@ See `proposal.md` — Why. Constraints that shape the approach:
 - Keep the mobile chrome and controls clear of device safe areas and browser
   toolbars.
 - Make preview regeneration feel responsive and stable without a dark flash.
-- Download PDFs directly on iOS.
+- Offer iOS’s file share/save flow for PDFs.
 - Avoid duplicate network downloads for assets already fetched by the page.
 
 **Non-Goals:**
@@ -32,16 +32,17 @@ See `proposal.md` — Why. Constraints that shape the approach:
 
 ## Decisions
 
-### Safe areas via dynamic viewport and native safe-area layout
+### Safe areas via viewport cover and standalone padding
 
 Remove `min-h-screen` in favor of `h-dvh`, so the app fits Safari's dynamic
-viewport and bottom browser toolbar. Do not set `viewport-fit: "cover"`:
-extending the page under the iOS standalone status bar makes iOS draw its
-glossy status bar overlay across the top bar. With the default viewport, iOS
-places the web content below the status bar and keeps the safe-area layout
-intact. `env(safe-area-inset-*)` padding remains on the mobile top/bottom bars,
-mobile content, and customize sheet for platforms that still expose insets;
-`max-h-[90dvh]` keeps the sheet inside the dynamic viewport.
+viewport and bottom browser toolbar. Keep `viewport-fit: "cover"` so iOS
+exposes non-zero `env(safe-area-inset-*)` values in standalone mode; otherwise
+the top and bottom bars sit under the status bar and home indicator. Apply
+`env(safe-area-inset-*)` padding on the mobile top/bottom bars, mobile content,
+and customize sheet; in `@media (display-mode: standalone)` add a small top and
+bottom cushion (`0.5rem` / `0.25rem`) so the bars clear iOS's glossy status bar
+and home-indicator edges. `max-h-[90dvh]` keeps the sheet inside the dynamic
+viewport.
 
 Also declare `apple-mobile-web-app-capable` explicitly and set
 `apple-mobile-web-app-status-bar-style` to `default`, because Next's
@@ -58,6 +59,25 @@ viewer's dark backdrop during navigation. The frame dimensions keep the
 previous page size/page count until the new blob URL arrives, so changing A4 to
 Letter does not resize and repaint the visible old PDF. Reduced motion keeps the
 short hidden delay but drops the fade.
+
+### Lazy mobile PDF generation
+
+On mobile the editor is the default pane, so generating a hidden PDF wastes
+the largest chunk, font downloads, and main-thread work on first load. Pass an
+`enabled` flag to `usePdfGeneration`: desktop always generates; mobile waits
+until the preview tab, customize sheet, or the download button requests the
+preview, then keeps generating for the rest of the session. An existing PDF
+blob also keeps generation enabled after resizing from desktop to mobile. The
+download button prepares the preview when no PDF exists and switches to preview
+so the user can save it once ready.
+
+### Mobile page-fit preview sizing
+
+`PreviewPane` measures the scroll container height when a new PDF arrives and,
+on mobile, caps the frame width so one page fits inside the available height.
+The cap is captured per generated frame so dynamic browser-toolbar height
+changes do not resize the visible iframe. Multi-page documents still scroll for
+the remaining pages.
 
 ### Inline progress indicator
 

@@ -24,6 +24,7 @@ export interface PdfGenerationState {
 }
 
 export interface UsePdfGenerationOptions extends ResumePdfInput {
+  enabled?: boolean;
   debounceMs?: number;
   generate?: (input: ResumePdfInput) => Promise<GeneratedPdf>;
   createObjectURL?: (blob: Blob) => string;
@@ -50,6 +51,7 @@ export function usePdfGeneration(
     colors,
     fontId,
     pageSize,
+    enabled = true,
     debounceMs = PDF_DEBOUNCE_MS,
     generate,
     createObjectURL,
@@ -93,6 +95,10 @@ export function usePdfGeneration(
   }, []);
 
   useEffect(() => {
+    if (!enabled) {
+      return;
+    }
+
     const requestId = ++requestIdRef.current;
     let cancelled = false;
 
@@ -166,7 +172,7 @@ export function usePdfGeneration(
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [markdown, themeId, colors, fontId, pageSize, debounceMs]);
+  }, [enabled, markdown, themeId, colors, fontId, pageSize, debounceMs]);
 
   return state;
 }

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { PreviewPane, type PreviewPaneProps } from "./preview-pane";
 
 const baseProps: PreviewPaneProps = {
@@ -13,6 +13,10 @@ const baseProps: PreviewPaneProps = {
 };
 
 describe("PreviewPane", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("shows a skeleton while the initial PDF is generating", () => {
     render(<PreviewPane {...baseProps} />);
     expect(screen.getByTestId("preview-skeleton")).toBeInTheDocument();
@@ -164,6 +168,49 @@ describe("PreviewPane", () => {
 
     expect(screen.getByTestId("pdf-page-frame").style.height).not.toBe(
       heightA4,
+    );
+  });
+
+  it("fits one page within the available height on mobile", () => {
+    const width = vi
+      .spyOn(HTMLElement.prototype, "clientWidth", "get")
+      .mockReturnValue(390);
+    const height = vi
+      .spyOn(HTMLElement.prototype, "clientHeight", "get")
+      .mockReturnValue(450);
+
+    const { rerender } = render(
+      <PreviewPane
+        {...baseProps}
+        status="ready"
+        blobUrl="blob:resume-one"
+        pageCount={2}
+        fitPageHeight
+      />,
+    );
+
+    const frame = screen.getByTestId("pdf-page-frame");
+    const initialWidth = parseFloat(frame.style.width);
+
+    expect(initialWidth).toBeLessThan(390 - 24);
+    expect(parseFloat(frame.style.height) / 2).toBeLessThanOrEqual(450 - 24);
+
+    // Toolbar height changes must not resize an already loaded frame.
+    height.mockReturnValue(320);
+    width.mockReturnValue(390);
+
+    rerender(
+      <PreviewPane
+        {...baseProps}
+        status="ready"
+        blobUrl="blob:resume-one"
+        pageCount={2}
+        fitPageHeight
+      />,
+    );
+
+    expect(parseFloat(screen.getByTestId("pdf-page-frame").style.width)).toBe(
+      initialWidth,
     );
   });
 

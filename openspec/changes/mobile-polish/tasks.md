@@ -2,7 +2,7 @@
 
 ## 1. Mobile safe-area handling
 
-- [x] 1.1 Replace `min-h-screen` with `h-dvh` in the workspace shell and keep the default viewport so iOS standalone content sits below the status bar
+- [x] 1.1 Replace `min-h-screen` with `h-dvh` and use `viewport-fit: cover` so iOS standalone exposes safe-area insets
 - [x] 1.2 Apply safe-area insets to mobile top/bottom bars, main mobile content, and customize sheet
 
 ## 2. Preview loader and flash-free regeneration
@@ -24,8 +24,16 @@
 - [x] 5.1 Add unit tests for preview loader, geometry deferral, frame reveal, iOS download behavior, and immutable precache matching
 - [x] 5.2 Run lint, format check, tests, and root/base-path builds
 
-## 6. iOS standalone and control polish
+## 6. Mobile performance and preview sizing
 
-- [x] 6.1 Keep the iOS share-sheet call synchronous, fall back to an anchor when sharing is unavailable or fails, and ignore user cancellation
-- [x] 6.2 Declare `apple-mobile-web-app-capable` and default status bar style, and avoid `viewport-fit: cover`, so the standalone top bar sits below the status bar without the glossy overlay
-- [x] 6.3 Disable text selection on button, switch, and select trigger labels with tests
+- [x] 6.1 Skip PDF generation on mobile until the preview tab, customize sheet, or download preparation requests it
+- [x] 6.2 Keep generating for the rest of the session after the first mobile preview request
+- [x] 6.3 Cap the mobile preview frame width so one full page fits the available height
+- [x] 6.4 Keep PDF generation enabled when a PDF already exists after a desktop-to-mobile resize
+- [x] 6.5 Capture the mobile height cap per generated frame so browser-bar height changes do not resize the visible iframe
+
+## 7. iOS standalone and control polish
+
+- [x] 7.1 Keep the iOS share-sheet call synchronous, fall back to an anchor when sharing is unavailable or fails, and ignore user cancellation
+- [x] 7.2 Declare `apple-mobile-web-app-capable` and default status bar style, and add a standalone-only safe-area cushion so the top and bottom bars clear the status bar and home indicator
+- [x] 7.3 Disable text selection on button, switch, and select trigger labels with tests

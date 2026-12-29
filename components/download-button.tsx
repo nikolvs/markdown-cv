@@ -61,6 +61,7 @@ export interface DownloadButtonProps {
   pageCount: number;
   className?: string;
   onDownload?: (filename: string) => void;
+  onPrepare?: () => void;
 }
 
 export function DownloadButton({
@@ -70,10 +71,12 @@ export function DownloadButton({
   pageCount,
   className,
   onDownload,
+  onPrepare,
 }: DownloadButtonProps) {
   const [warningOpen, setWarningOpen] = useState(false);
   const { filename, isFallback } = getResumePdfFilename(title);
-  const disabled = !blobUrl || !blob || pageCount < 1;
+  const missingPdf = !blobUrl || !blob || pageCount < 1;
+  const disabled = missingPdf && !onPrepare;
 
   const performDownload = () => {
     if (!blobUrl || !blob) {
@@ -106,6 +109,12 @@ export function DownloadButton({
 
   const handleClick = () => {
     if (disabled) {
+      return;
+    }
+
+    if (missingPdf) {
+      onPrepare?.();
+
       return;
     }
 

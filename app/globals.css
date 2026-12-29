@@ -172,6 +172,24 @@
   animation: mdcv-sheet-out 160ms ease-in;
 }
 
+.mdcv-mobile-top-bar {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.mdcv-mobile-bottom-bar {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (display-mode: standalone) {
+  .mdcv-mobile-top-bar {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
+  }
+
+  .mdcv-mobile-bottom-bar {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.25rem);
+  }
+}
+
 @keyframes mdcv-preview-loader {
   from {
     transform: translateX(-100%);
