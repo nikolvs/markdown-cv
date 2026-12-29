@@ -14,8 +14,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { SegmentedSwitch } from "@/components/ui/segmented-switch";
 import { Sheet } from "@/components/ui/sheet";
+import { useFontWarmup } from "@/hooks/use-font-warmup";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useWorkspaceState } from "@/hooks/use-workspace-state";
+import { isFontId } from "@/lib/pdf/fonts";
 import { usePdfGeneration } from "@/lib/pdf/use-pdf-generation";
 import { parseResumeMarkdown } from "@/lib/resume/parse";
 import type { StorageLike } from "@/lib/state/persistence";
@@ -47,6 +49,13 @@ export function Workspace({
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const workspace = useWorkspaceState({ storage, autosaveDelayMs });
   const [mobileView, setMobileView] = useState<MobileView>("edit");
+
+  useFontWarmup(
+    isFontId(workspace.themeSettings.fontId)
+      ? workspace.themeSettings.fontId
+      : "arimo",
+  );
+
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [lastIsDesktop, setLastIsDesktop] = useState(isDesktop);
 

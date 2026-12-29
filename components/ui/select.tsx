@@ -9,6 +9,9 @@ import { cn } from "@/lib/utils";
 export interface SelectOption {
   value: string;
   label: string;
+  disabled?: boolean;
+  /** Secondary indicator shown next to the option label. */
+  hint?: string;
 }
 
 export interface SelectProps {
@@ -21,6 +24,7 @@ export interface SelectProps {
   id?: string;
   className?: string;
   disabled?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 export function Select({
@@ -32,12 +36,14 @@ export function Select({
   id,
   className,
   disabled,
+  onOpenChange,
 }: SelectProps) {
   return (
     <SelectPrimitive.Root
       value={value}
       onValueChange={onValueChange}
       disabled={disabled}
+      onOpenChange={onOpenChange}
     >
       <SelectPrimitive.Trigger
         id={id}
@@ -68,6 +74,7 @@ export function Select({
               <SelectPrimitive.Item
                 key={option.value}
                 value={option.value}
+                disabled={option.disabled}
                 className="relative flex cursor-pointer select-none items-center rounded-none pl-7 pr-2 py-1.5 text-xs outline-none data-highlighted:bg-surface data-disabled:pointer-events-none data-disabled:opacity-50"
               >
                 <SelectPrimitive.ItemIndicator className="absolute left-2 inline-flex">
@@ -76,6 +83,11 @@ export function Select({
                 <SelectPrimitive.ItemText>
                   {option.label}
                 </SelectPrimitive.ItemText>
+                {option.hint ? (
+                  <span className="ml-auto pl-2 text-[10px] text-muted-foreground">
+                    {option.hint}
+                  </span>
+                ) : null}
               </SelectPrimitive.Item>
             ))}
           </SelectPrimitive.Viewport>

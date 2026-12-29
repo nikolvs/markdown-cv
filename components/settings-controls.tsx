@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/popover";
 import { SegmentedSwitch } from "@/components/ui/segmented-switch";
 import { Select } from "@/components/ui/select";
+import { useFontAvailability } from "@/hooks/use-font-availability";
 import { ATS_FONT_FAMILIES, ATS_FONT_IDS } from "@/lib/pdf/fonts";
 import type { PageSize, ThemeSettings } from "@/lib/state/types";
 import {
@@ -249,11 +250,14 @@ export function ThemeSettingsControls({
   layout,
 }: ThemeSettingsControlsProps) {
   const baseId = useId();
+  const { available, refresh } = useFontAvailability();
 
   const themeOptions = THEMES.map((t) => ({ value: t.id, label: t.name }));
   const fontOptions = ATS_FONT_IDS.map((fontId) => ({
     value: fontId,
     label: ATS_FONT_FAMILIES[fontId].label,
+    disabled: !available[fontId],
+    hint: available[fontId] ? undefined : "Available online",
   }));
 
   if (layout === "desktop") {
@@ -274,6 +278,7 @@ export function ThemeSettingsControls({
           id={`${baseId}-font`}
           value={settings.fontId}
           onValueChange={onFontChange}
+          onOpenChange={refresh}
           options={fontOptions}
           className="w-[150px]"
         />
@@ -329,6 +334,7 @@ export function ThemeSettingsControls({
           id={`${baseId}-font`}
           value={settings.fontId}
           onValueChange={onFontChange}
+          onOpenChange={refresh}
           options={fontOptions}
         />
       </label>

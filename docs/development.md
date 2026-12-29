@@ -167,6 +167,47 @@ deploy, or `workflow_dispatch`) to the orphan `lighthouse` branch under
 `.next/diagnostics/analyze/` (`analyze.html` is the interactive view) for
 inspecting payload size by module; it does not run Lighthouse.
 
+## PWA and offline verification
+
+`npm run build` runs `next build && serwist build`. Serwist's configurator mode
+(`serwist.config.js`, worker source `app/sw.ts`) writes `out/sw.js` after the
+static export; it lives in the ignored `out/` build output and is uploaded by
+CI with the rest of `out/`. The precache manifest covers only the entry shell (page, referenced
+scripts/styles, manifest, icons); fonts and lazy chunks such as the PDF
+generator are excluded and cached on first use. `NEXT_PUBLIC_BASE_PATH` is
+applied to precache URLs and the worker URL/scope.
+
+Offline check against a production build (Chrome):
+
+```bash
+npm run build
+python3 -m http.server 4173 --directory out
+```
+
+Open `http://localhost:4173/`, let the preview render, then use DevTools →
+Network → Offline and reload. The workspace should render with saved Markdown,
+the preview should regenerate and export a PDF using the active font, and font
+options without cached files should be disabled with an "Available online"
+indicator until back online. For the base-path build:
+
+```bash
+NEXT_PUBLIC_BASE_PATH=/markdown-cv npm run build
+mkdir -p /tmp/pwa-check/markdown-cv && cp -r out/. /tmp/pwa-check/markdown-cv/
+python3 -m http.server 4173 --directory /tmp/pwa-check
+```
+
+Open `http://localhost:4173/markdown-cv/` and repeat the manifest/offline checks.
+In Application → Manifest, the icons resolve under `/markdown-cv/` and the app
+can be installed; launching in standalone mode or installing warms all four
+font families into the runtime cache.
+
+Service worker rollback: reverting this feature does not remove workers already
+installed in returning clients. To retire them, deploy a temporary `out/sw.js`
+that unregisters itself and clears caches (`self.addEventListener("install", () =>
+self.skipWaiting())`, then on `activate` call
+`self.registration.unregister()` and delete the `serwist-*` caches) until
+clients have updated.
+
 ## CI
 
 `.github/workflows/deploy.yml` runs, in order: `npm run lint`,
