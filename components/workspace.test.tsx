@@ -533,12 +533,18 @@ describe("Workspace desktop layout", () => {
       srcBefore,
     );
 
+    expect(screen.getByTestId("preview-loader")).toBeInTheDocument();
+
     await waitFor(
       () =>
         expect(screen.getByTestId("pdf-iframe").getAttribute("src")).not.toBe(
           srcBefore,
         ),
       { timeout: 2000 },
+    );
+
+    await waitFor(() =>
+      expect(screen.queryByTestId("preview-loader")).not.toBeInTheDocument(),
     );
   });
 

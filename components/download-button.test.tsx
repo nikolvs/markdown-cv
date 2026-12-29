@@ -9,6 +9,48 @@ function blob() {
 describe("DownloadButton", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("uses a data URL so iOS Safari downloads instead of opening the PDF", async () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15",
+    );
+
+    vi.stubGlobal(
+      "FileReader",
+      class {
+        result: string | null = null;
+        onload: (() => void) | null = null;
+        onerror: (() => void) | null = null;
+        readAsDataURL() {
+          this.result = "data:application/pdf;base64,cGRm";
+          queueMicrotask(() => this.onload?.());
+        }
+      },
+    );
+
+    const clicks = captureAnchorClicks();
+
+    render(
+      <DownloadButton
+        title="Jane Doe"
+        blobUrl="blob:resume"
+        blob={blob()}
+        pageCount={1}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId("download-button"));
+
+    await waitFor(() => expect(clicks).toHaveLength(1));
+
+    expect(clicks).toEqual([
+      {
+        href: "data:application/pdf;base64,cGRm",
+        download: "Jane-Doe-CV.pdf",
+      },
+    ]);
   });
 
   function captureAnchorClicks() {

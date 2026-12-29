@@ -104,6 +104,7 @@ export function Workspace({
     <PreviewPane
       blobUrl={pdf.blobUrl}
       status={pdf.status}
+      isGenerating={pdf.isGenerating}
       error={pdf.error}
       pageCount={pdf.pageCount}
       pageSize={workspace.exportSettings.pageSize}
@@ -120,7 +121,7 @@ export function Workspace({
 
   return (
     <div
-      className="flex h-dvh min-h-screen w-full flex-col overflow-hidden bg-background text-foreground"
+      className="flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground"
       data-testid="workspace-root"
     >
       {isDesktop ? (
@@ -158,6 +159,10 @@ export function Workspace({
           />
           <div
             className="flex min-h-0 flex-1 flex-col"
+            style={{
+              paddingLeft: "env(safe-area-inset-left)",
+              paddingRight: "env(safe-area-inset-right)",
+            }}
             data-testid="mobile-layout"
           >
             {mobileView === "edit" ? (
@@ -283,26 +288,35 @@ function MobileTopBar({
 }) {
   return (
     <header
-      className="flex h-11 shrink-0 items-center border-b border-border bg-background px-4"
+      className="shrink-0 border-b border-border bg-background"
+      style={{ paddingTop: "env(safe-area-inset-top)" }}
       data-testid="mobile-top-bar"
     >
-      <span className="text-[13px] font-semibold">Markdown CV</span>
-      <div className="ml-auto flex items-center gap-2">
-        <span
-          className={
-            saveFailed
-              ? "text-[10.5px] text-destructive"
-              : "text-[10.5px] text-muted-foreground"
-          }
-        >
-          {saveFailed ? "Not saved" : "Autosaved"}
-        </span>
-        <RestoreExampleButton iconOnly onRestore={onRestore} />
-        <AppearanceToggle
-          appearance={appearance}
-          onToggle={onToggleAppearance}
-          size="sm"
-        />
+      <div
+        className="flex h-11 items-center"
+        style={{
+          paddingLeft: "max(1rem, env(safe-area-inset-left))",
+          paddingRight: "max(1rem, env(safe-area-inset-right))",
+        }}
+      >
+        <span className="text-[13px] font-semibold">Markdown CV</span>
+        <div className="ml-auto flex items-center gap-2">
+          <span
+            className={
+              saveFailed
+                ? "text-[10.5px] text-destructive"
+                : "text-[10.5px] text-muted-foreground"
+            }
+          >
+            {saveFailed ? "Not saved" : "Autosaved"}
+          </span>
+          <RestoreExampleButton iconOnly onRestore={onRestore} />
+          <AppearanceToggle
+            appearance={appearance}
+            onToggle={onToggleAppearance}
+            size="sm"
+          />
+        </div>
       </div>
     </header>
   );
@@ -326,32 +340,41 @@ function MobileBottomBar({
 }) {
   return (
     <div
-      className="flex h-15 shrink-0 items-center gap-1.5 border-t border-border bg-surface px-[9px]"
+      className="shrink-0 border-t border-border bg-surface"
+      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       data-testid="mobile-bottom-bar"
     >
-      <SegmentedSwitch
-        ariaLabel="Editor or preview"
-        className="min-w-0 flex-1"
-        value={view}
-        onChange={onViewChange}
-        options={[
-          { value: "edit", label: "Edit", testId: "edit-tab" },
-          { value: "preview", label: "Preview", testId: "preview-tab" },
-        ]}
-      />
-      <Button
-        variant="secondary"
-        onClick={onOpenCustomize}
-        data-testid="customize-button"
-        className="h-8 w-23 shrink-0 gap-1 px-0 text-[11px] [&_svg]:size-3"
+      <div
+        className="flex h-15 items-center gap-1.5"
+        style={{
+          paddingLeft: "max(9px, env(safe-area-inset-left))",
+          paddingRight: "max(9px, env(safe-area-inset-right))",
+        }}
       >
-        <SlidersHorizontal aria-hidden="true" />
-        Customize
-      </Button>
-      <DownloadButton
-        {...download}
-        className="h-8 w-22 shrink-0 gap-1 px-0 text-[11px] [&_svg]:size-3"
-      />
+        <SegmentedSwitch
+          ariaLabel="Editor or preview"
+          className="min-w-0 flex-1"
+          value={view}
+          onChange={onViewChange}
+          options={[
+            { value: "edit", label: "Edit", testId: "edit-tab" },
+            { value: "preview", label: "Preview", testId: "preview-tab" },
+          ]}
+        />
+        <Button
+          variant="secondary"
+          onClick={onOpenCustomize}
+          data-testid="customize-button"
+          className="h-8 w-23 shrink-0 gap-1 px-0 text-[11px] [&_svg]:size-3"
+        >
+          <SlidersHorizontal aria-hidden="true" />
+          Customize
+        </Button>
+        <DownloadButton
+          {...download}
+          className="h-8 w-22 shrink-0 gap-1 px-0 text-[11px] [&_svg]:size-3"
+        />
+      </div>
     </div>
   );
 }
