@@ -10,6 +10,9 @@ by git hooks (`lefthook`) and in CI (`.github/workflows/deploy.yml`).
 - `npm run lint` — ESLint: `eslint-config-next` (core-web-vitals + TypeScript),
   type-aware rules, Tailwind canonical-class rules, kebab-case filename rule.
 - `npm test` — Vitest.
+- `npm run perf` — Lighthouse CI (`@lhci/cli`) against the built `out/` export;
+  report-only, see below.
+- `npm run analyze` — `next build --analyze` bundle breakdown.
 - `lefthook` installs the git hooks on `npm install` (the `prepare` script).
 
 `npm install` runs `lefthook install`, which writes the git hooks into
@@ -144,8 +147,32 @@ selection gets fully staged — commit whole files, not hunks.
 
 On `commit-msg`: the Conventional Commits regex above.
 
+## Performance reports
+
+`npm run perf` runs Lighthouse three times against `out/index.html` using
+`lighthouserc.json` and writes the reports to `.lighthouseci/` (gitignored):
+JSON and HTML per run, plus `assertion-results.json`. It needs a build first
+(`npm run build`) and Chrome — `CHROME_PATH` must be set if Chrome is not found
+automatically. `lhci assert` prints any metric over its budget; open the
+`.lighthouseci/*.html` report for the full details.
+
+The budgets in `lighthouserc.json` are `warn` level, so the command never fails
+a build and CI's perf step is `continue-on-error`. Reports are uploaded as the
+`lighthouse-report` workflow artifact. The README badge and HTML report under
+`lighthouse_results/` are
+committed by the `Lighthouse badge` workflow (`workflow_run` after a successful
+deploy, or `workflow_dispatch`) — those measure the deployed site, not `out/`.
+
+`npm run analyze` writes Next's built-in bundle analyzer output to
+`.next/diagnostics/analyze/` (`analyze.html` is the interactive view) for
+inspecting payload size by module; it does not run Lighthouse.
+
 ## CI
 
 `.github/workflows/deploy.yml` runs, in order: `npm run lint`,
-`npm run format:check`, `npm test`, `npm run build`. Deploy only happens on
-`main` after all of them pass.
+`npm run format:check`, `npm test`, `npm run build`, `npm run perf`
+(report-only, with the report artifact upload), then a second `npm run build`
+with `NEXT_PUBLIC_BASE_PATH=/markdown-cv` for deployment. The perf step audits
+a root-path build because the Lighthouse server serves `out/` from `/`, while
+the deployed build serves assets under `/markdown-cv/`. Deploy only happens on
+`main` after all steps pass.

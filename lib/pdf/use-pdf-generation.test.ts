@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GeneratedPdf, ResumePdfInput } from "./generator";
@@ -45,6 +47,19 @@ describe("usePdfGeneration", () => {
       await Promise.resolve();
     });
   }
+
+  it("loads the PDF generator lazily so react-pdf stays out of the initial bundle", () => {
+    const source = fs.readFileSync(
+      path.join(process.cwd(), "lib", "pdf", "use-pdf-generation.ts"),
+      "utf8",
+    );
+
+    expect(source).not.toMatch(
+      /import\s+\{[^}]*generateResumePdfBlob[^}]*\}\s*from\s*["']\.\/generator["']/,
+    );
+
+    expect(source).toContain('import("./generator")');
+  });
 
   it("debounces generation triggers (~300–400 ms) and keeps the previous blob while regenerating", async () => {
     const blob1 = new Blob(["pdf-1"], { type: "application/pdf" });

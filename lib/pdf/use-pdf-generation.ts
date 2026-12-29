@@ -1,11 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  generateResumePdfBlob,
-  type GeneratedPdf,
-  type ResumePdfInput,
-} from "./generator";
+import type { GeneratedPdf, ResumePdfInput } from "./generator";
+
+// Lazy so the @react-pdf/renderer chunk is fetched after first paint.
+const generateResumePdfBlob = async (
+  input: ResumePdfInput,
+): Promise<GeneratedPdf> => {
+  const { generateResumePdfBlob: generate } = await import("./generator");
+
+  return generate(input);
+};
 
 export type PdfGenerationStatus = "pending" | "ready" | "error";
 

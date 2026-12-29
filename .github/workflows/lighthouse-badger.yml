@@ -1,0 +1,39 @@
+name: Lighthouse badge
+
+on:
+  workflow_run:
+    workflows: ["Deploy to GitHub Pages"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      url:
+        description: URL to audit
+        required: false
+
+permissions:
+  contents: write
+
+env:
+  BRANCH: main
+  SITE_URL: https://nkls.dev/markdown-cv/
+
+jobs:
+  lighthouse-badger:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/checkout@v4
+        with:
+          repository: myactionway/lighthouse-badges
+          path: temp_lighthouse_badges_nested
+      - uses: myactionway/lighthouse-badger-action@0064f8e52023fe836d42f65e71231c54a93f7d0b # v2.2
+        with:
+          urls: ${{ github.event.inputs.url || env.SITE_URL }}
+          audit_type: desktop
+          badges_args: "-b pagespeed -o lighthouse_results -r"
+          commit_message: "chore: update lighthouse badge and report"

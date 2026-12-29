@@ -31,7 +31,7 @@ feature toggle.
    - Only the bundled ATS-safe families are allowed: **Arimo**, **Carlito**,
      **Tinos**, and **Gelasio** (regular, bold, and italic variants in
      `public/fonts/`).
-   - Fonts are registered once via `Font.register` (`lib/pdf/fonts.ts`) and are
+   - Fonts are registered once via `Font.register` (`lib/pdf/register-fonts.ts`) and are
      embedded in the exported PDF, with no reliance on system fonts.
    - Users cannot select arbitrary or decorative fonts.
 

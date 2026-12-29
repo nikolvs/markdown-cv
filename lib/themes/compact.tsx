@@ -6,16 +6,8 @@ import {
 } from "@/lib/pdf/primitives";
 import { ResumePageShell } from "@/lib/pdf/page-shell";
 import type { ThemeColorscheme } from "./colorschemes";
+import { compactThemeMeta } from "./compact-meta";
 import type { ResumeTheme, ResumeThemeRenderProps } from "./types";
-
-const defaultColors: ThemeColorscheme = {
-  paper: "#FFFFFF",
-  ink: "#18181B",
-  muted: "#52525B",
-  accent: "#18181B",
-  rule: "#D4D4D8",
-  link: "#1D4ED8",
-};
 
 function createStyles(
   font: FontId,
@@ -86,11 +78,6 @@ function CompactTheme({
 }
 
 export const compactTheme: ResumeTheme = {
-  id: "compact",
-  name: "Compact",
-  description: "Tighter spacing and smaller type for dense resumes.",
-  defaultColors,
-  fonts: ["arimo", "carlito", "tinos", "gelasio"],
-  defaultFontId: "arimo",
+  ...compactThemeMeta,
   component: CompactTheme,
 };

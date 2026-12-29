@@ -5,10 +5,12 @@ import { createElement } from "react";
 import { beforeAll, describe, expect, it } from "vitest";
 import { renderToBuffer } from "@react-pdf/renderer";
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
-import { ATS_FONT_IDS, isFontId, registerBundledFonts } from "@/lib/pdf/fonts";
+import { ATS_FONT_IDS } from "@/lib/pdf/fonts";
+import { registerBundledFonts } from "@/lib/pdf/register-fonts";
 import { EXAMPLE_RESUME } from "@/lib/resume/example";
 import { parseResumeMarkdown } from "@/lib/resume/parse";
-import { THEMES, getDefaultColors, isFontInTheme } from "./registry";
+import { THEMES, getDefaultColors, getDefaultFontId } from "./registry";
+import { THEME_COMPONENTS } from "./components";
 import { validateColorscheme, type ThemeColorscheme } from "./colorschemes";
 
 const model = parseResumeMarkdown(EXAMPLE_RESUME);
@@ -36,14 +38,7 @@ describe("theme registry", () => {
       expect(theme).not.toHaveProperty("colorschemes");
       expect(theme).not.toHaveProperty("defaultColorschemeId");
       expect(validateColorscheme(getDefaultColors(theme))).toEqual([]);
-      expect(theme.fonts).toEqual(ATS_FONT_IDS);
-
-      for (const fontId of theme.fonts) {
-        expect(isFontId(fontId)).toBe(true);
-        expect(ATS_FONT_IDS).toContain(fontId);
-      }
-
-      expect(isFontInTheme(theme, theme.defaultFontId)).toBe(true);
+      expect(ATS_FONT_IDS).toContain(getDefaultFontId(theme));
     }
   });
 
@@ -52,9 +47,9 @@ describe("theme registry", () => {
 
     for (const theme of THEMES) {
       for (const colors of [getDefaultColors(theme), CUSTOM_COLORS]) {
-        for (const fontId of theme.fonts) {
+        for (const fontId of ATS_FONT_IDS) {
           for (const pageSize of pageSizes) {
-            const element = createElement(theme.component, {
+            const element = createElement(THEME_COMPONENTS[theme.id], {
               model,
               tokens: colors,
               font: fontId,
@@ -81,7 +76,7 @@ describe("theme registry", () => {
     ];
 
     for (const [pageSize, expectedWidth, expectedHeight] of sizes) {
-      const element = createElement(theme.component, {
+      const element = createElement(THEME_COMPONENTS[theme.id], {
         model,
         tokens: colors,
         font: theme.defaultFontId,
@@ -100,6 +95,28 @@ describe("theme registry", () => {
       expect(viewport.width).toBeCloseTo(expectedWidth, 1);
       expect(viewport.height).toBeCloseTo(expectedHeight, 1);
       await loadingTask.destroy();
+    }
+  });
+
+  it("UI-facing theme metadata stays free of react-pdf", () => {
+    const themesDir = path.join(process.cwd(), "lib", "themes");
+    const files = fs
+      .readdirSync(themesDir)
+      .filter(
+        (name) =>
+          name === "registry.ts" ||
+          name === "components.ts" ||
+          name.endsWith("-meta.ts"),
+      );
+
+    expect(files.length).toBeGreaterThan(0);
+
+    for (const file of files) {
+      const source = fs.readFileSync(path.join(themesDir, file), "utf8");
+
+      expect(source, `${file} imports react-pdf`).not.toMatch(
+        /@react-pdf\/renderer/,
+      );
     }
   });
 
@@ -149,7 +166,9 @@ describe("theme registry", () => {
       if (
         file !== "registry.ts" &&
         file !== "types.ts" &&
-        file !== "colorschemes.ts"
+        file !== "colorschemes.ts" &&
+        file !== "components.ts" &&
+        !file.endsWith("-meta.ts")
       ) {
         expect(source).toContain("ResumeDocumentBody");
         expect(source).toContain("ResumePageShell");

@@ -17,8 +17,7 @@ import {
 } from "@/components/ui/popover";
 import { SegmentedSwitch } from "@/components/ui/segmented-switch";
 import { Select } from "@/components/ui/select";
-import { ATS_FONT_FAMILIES } from "@/lib/pdf/fonts";
-import { resolveActiveTheme } from "@/lib/state/theme-settings";
+import { ATS_FONT_FAMILIES, ATS_FONT_IDS } from "@/lib/pdf/fonts";
 import type { PageSize, ThemeSettings } from "@/lib/state/types";
 import {
   COLORSCHEME_TOKENS,
@@ -250,10 +249,9 @@ export function ThemeSettingsControls({
   layout,
 }: ThemeSettingsControlsProps) {
   const baseId = useId();
-  const { theme } = resolveActiveTheme(settings);
 
   const themeOptions = THEMES.map((t) => ({ value: t.id, label: t.name }));
-  const fontOptions = theme.fonts.map((fontId) => ({
+  const fontOptions = ATS_FONT_IDS.map((fontId) => ({
     value: fontId,
     label: ATS_FONT_FAMILIES[fontId].label,
   }));

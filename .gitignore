@@ -23,3 +23,6 @@ next-env.d.ts
 
 # playwright mcp artifacts
 .playwright-mcp/
+
+# lighthouse ci reports (npm run perf)
+.lighthouseci/
